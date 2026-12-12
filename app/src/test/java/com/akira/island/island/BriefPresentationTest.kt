@@ -27,7 +27,7 @@ class BriefPresentationTest {
         val encoded = Json.encodeToString(ExtraSettings.serializer(), chosen)
         val restored = Json.decodeFromString<ExtraSettings>(encoded)
         assertEquals(chosen, restored)
-        assertFalse(restored.steps); assertFalse(restored.weatherEnabled); assertFalse(restored.controls)
+        assertFalse(restored.steps); assertTrue(restored.weatherEnabled); assertEquals("Rahim Yar Khan", restored.weatherCity); assertFalse(restored.controls)
     }
 
     @Test fun lockRemovesValuesBeforeRenderingIncludingASelectedCity() {
