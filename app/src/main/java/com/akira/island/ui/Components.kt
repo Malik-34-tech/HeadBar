@@ -247,8 +247,7 @@ fun Group(content: @Composable () -> Unit) {
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(12.dp),
             maxItemsInEachRow = 2,
-            content = content,
-        )
+        ) { content() }
     }
 }
 

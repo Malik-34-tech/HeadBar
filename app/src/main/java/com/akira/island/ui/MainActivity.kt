@@ -56,7 +56,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Brush as GraphicsBrush
 import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
@@ -172,7 +172,7 @@ private fun AppRoot(launcherSettingsRequest: Int) {
 
         Box(
             Modifier.fillMaxSize().background(
-                Brush.linearGradient(
+                GraphicsBrush.linearGradient(
                     listOf(ComposeColor(0xFF2E1065), ComposeColor(0xFF1E1B4B), ComposeColor(0xFF0F172A)),
                 ),
             ),
@@ -181,7 +181,7 @@ private fun AppRoot(launcherSettingsRequest: Int) {
                 val radius = size.width * 0.55f
                 val pink = Offset(size.width * 0.92f, size.height * 0.02f)
                 drawCircle(
-                    Brush.radialGradient(
+                    GraphicsBrush.radialGradient(
                         listOf(ComposeColor(0xFFEC4899).copy(alpha = 0.55f), ComposeColor.Transparent),
                         center = pink, radius = radius,
                     ),
@@ -189,7 +189,7 @@ private fun AppRoot(launcherSettingsRequest: Int) {
                 )
                 val blue = Offset(size.width * -0.05f, size.height * 0.38f)
                 drawCircle(
-                    Brush.radialGradient(
+                    GraphicsBrush.radialGradient(
                         listOf(ComposeColor(0xFF2563EB).copy(alpha = 0.5f), ComposeColor.Transparent),
                         center = blue, radius = radius,
                     ),
@@ -197,7 +197,7 @@ private fun AppRoot(launcherSettingsRequest: Int) {
                 )
                 val cyan = Offset(size.width * 0.98f, size.height * 0.96f)
                 drawCircle(
-                    Brush.radialGradient(
+                    GraphicsBrush.radialGradient(
                         listOf(ComposeColor(0xFF06B6D4).copy(alpha = 0.45f), ComposeColor.Transparent),
                         center = cyan, radius = radius,
                     ),
