@@ -27,10 +27,10 @@ data class ExtraSettings(
     val analogClock: Boolean = false,
     val apps: List<String> = emptyList(),
     val contacts: List<ContactShortcut> = emptyList(),
-    val weatherEnabled: Boolean = false,
-    val weatherCity: String = "",
-    val latitude: Double = 0.0,
-    val longitude: Double = 0.0,
+    val weatherEnabled: Boolean = true,
+    val weatherCity: String = "Rahim Yar Khan",
+    val latitude: Double = 28.41987,
+    val longitude: Double = 70.30345,
     val briefEnabled: Boolean = false,
     val briefClockStyle: BriefClockStyle = BriefClockStyle.DIGITAL,
 )
@@ -45,6 +45,10 @@ object ExtrasRepo {
         prefs = context.applicationContext.getSharedPreferences("island_extras", Context.MODE_PRIVATE)
         prefs?.getString("settings", null)?.let { raw ->
             runCatching { json.decodeFromString<ExtraSettings>(raw) }.onSuccess { state.value = it }
+        }
+        // Default city: Rahim Yar Khan, until the user picks another one
+        if (state.value.weatherCity.isBlank()) {
+            update { copy(weatherEnabled = true, weatherCity = "Rahim Yar Khan", latitude = 28.41987, longitude = 70.30345) }
         }
     }
     fun update(block: ExtraSettings.() -> ExtraSettings) {

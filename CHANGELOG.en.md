@@ -11,7 +11,8 @@ Versioning: the second number (1.5, 1.6…) means new and changed features, the 
 ### Fixed
 - Every option is now one full-width capsule per line, so all capsules are the same width and the layout looks even and professional.
 - Main screen is cleaner: Stay running, Banking apps and Test drive moved to Tools; Charging show and Payments live only in Tools → Events.
-- 10 new anime/cartoon charging animations (Cat, Rocket, Planet, Ghost, Slime, Sakura, Rainbow, Hearts, Moon, Storm) — 30 styles in total.
+- 30 new anime/cartoon charging animations (Cat, Rocket, Planet, Ghost, Slime, Sakura, Rainbow, Hearts, Moon, Storm, plus 20 chibi characters: Ninja, Samurai, Witch, Mage, Knight, Pirate, Astronaut, Robot, Chef, Vampire, Hero, Princess, Fairy, Elf, Dragon, Unicorn, Panda, Kitsune, Bunny, Frog) — 50 styles in total.
+- Weather defaults to Rahim Yar Khan (city can be changed anytime in Tools → Extra controls).
 - Charging animation now shows fast vs slow charging: animation speed changes and the label shows "Fast charging / Charging / Slow charging" with watts.
 
 ## [1.8.0] — 2026-12-12
