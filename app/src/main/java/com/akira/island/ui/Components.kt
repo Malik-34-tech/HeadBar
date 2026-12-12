@@ -242,11 +242,9 @@ private val LocalInGroup = compositionLocalOf { false }
 @Composable
 fun Group(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalInGroup provides true) {
-        FlowRow(
+        Column(
             Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
             verticalArrangement = Arrangement.spacedBy(12.dp),
-            maxItemsInEachRow = 2,
         ) { content() }
     }
 }
@@ -276,13 +274,8 @@ fun GroupItem(
     wide: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
-    val half = !wide && LocalInGroup.current && pos != Pos.Single &&
-        (subtitle?.length ?: 0) <= 48 && title.length <= 26
-    val shape = if (!half && ((subtitle?.length ?: 0) > 48 || title.length > 26)) {
-        RoundedCornerShape(32.dp)
-    } else {
-        RoundedCornerShape(percent = 50)
-    }
+    val half = false
+    val shape = RoundedCornerShape(percent = 50)
     Row(
         Modifier
             .fillMaxWidth(if (half) 0.485f else 1f)

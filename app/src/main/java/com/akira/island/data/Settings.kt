@@ -69,6 +69,16 @@ enum class ChargingAnimStyle(private val ru: String, private val en: String) {
     HEX("Соты", "Hex grid"),
     SPIRAL("Спираль", "Spiral"),
     COMET("Комета", "Comet"),
+    CAT("Котик", "Cat"),
+    ROCKET("Ракета", "Rocket"),
+    PLANET("Планета", "Planet"),
+    GHOST("Привидение", "Ghost"),
+    SLIME("Слайм", "Slime"),
+    SAKURA("Сакура", "Sakura"),
+    RAINBOW("Радуга", "Rainbow"),
+    HEARTS("Сердечки", "Hearts"),
+    MOON("Луна", "Moon"),
+    STORM("Гроза", "Storm"),
     ;
 
     val title: String get() = tr(ru, en)

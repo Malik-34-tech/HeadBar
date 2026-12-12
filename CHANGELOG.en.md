@@ -6,6 +6,14 @@ Versioning: the second number (1.5, 1.6…) means new and changed features, the 
 
 > Since 1.6.1 the app and the island speak English (Features → General → Language). Earlier versions were in Russian only, so older entries give the Russian label in brackets.
 
+## [1.8.1]
+
+### Fixed
+- Every option is now one full-width capsule per line, so all capsules are the same width and the layout looks even and professional.
+- Main screen is cleaner: Stay running, Banking apps and Test drive moved to Tools; Charging show and Payments live only in Tools → Events.
+- 10 new anime/cartoon charging animations (Cat, Rocket, Planet, Ghost, Slime, Sakura, Rainbow, Hearts, Moon, Storm) — 30 styles in total.
+- Charging animation now shows fast vs slow charging: animation speed changes and the label shows "Fast charging / Charging / Slow charging" with watts.
+
 ## [1.8.0] — 2026-12-12
 
 ### ✨ New features

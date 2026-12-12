@@ -9,6 +9,7 @@ import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.AlarmAdd
 import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.automirrored.rounded.Reply
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.Bedtime
@@ -127,6 +128,17 @@ fun FeaturesScreen(open: (Screen) -> Unit) {
             GroupItem(Pos.Last, Icons.Rounded.Dashboard, tr("Дополнительная панель", "Extra controls"),
                 tr("Ярлыки, громкость, яркость и погода", "Shortcuts, volume, brightness and weather"),
                 color = Tile.Teal, onClick = { open(Screen.EXTRAS) }) { Arrow() }
+        }
+
+        SectionHeader(tr("Приложение", "App"))
+        Group {
+            KeepAliveItem(Pos.First, open)
+            BanksItem(Pos.Middle, open)
+            GroupItem(
+                Pos.Last, Icons.Rounded.PlayCircle, tr("Проверка", "Test drive"),
+                tr("Событие, сообщение, звонок, оплата — прямо в острове", "Try every event live"),
+                color = Tile.Purple, onClick = { open(Screen.TESTS) },
+            ) { Arrow() }
         }
 
         SectionHeader(tr("Общие", "General"))

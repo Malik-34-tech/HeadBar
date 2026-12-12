@@ -27,7 +27,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccessibilityNew
-import androidx.compose.material.icons.rounded.AccountBalanceWallet
 import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bluetooth
@@ -40,7 +39,6 @@ import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material3.Icon
@@ -176,31 +174,12 @@ fun HomeScreen(open: (Screen) -> Unit) {
 
         Group {
             GroupItem(
-                Pos.First, Icons.Rounded.VpnKey, tr("Разрешения", "Access"),
+                Pos.Single, Icons.Rounded.VpnKey, tr("Разрешения", "Access"),
                 if (missing.isEmpty()) tr("Всё включено", "Everything granted") else tr("Нужно включить: ", "Needed: ") + missing.joinToString(", "),
                 color = if (missing.isEmpty()) Tile.Green else Tile.Orange,
                 onClick = { open(Screen.PERMISSIONS) },
                 trailing = if (missing.isEmpty()) null else ({ CountBadge(missing.size) }),
             )
-            // На виду: на Xiaomi, Oppo, Samsung остров иначе пропадает, и люди не знают почему
-            KeepAliveItem(Pos.Middle, open)
-            // И про банки, которые не пускают, пока остров включён
-            BanksItem(Pos.Middle, open)
-            GroupItem(
-                Pos.Middle, Icons.Rounded.PlayCircle, tr("Проверка", "Test drive"),
-                tr("Событие, сообщение, звонок, оплата — прямо в острове", "Try every event live"),
-                color = Tile.Purple, onClick = { open(Screen.TESTS) },
-            ) { Arrow() }
-            GroupItem(
-                Pos.Middle, Icons.Rounded.Bolt, tr("Анимация зарядки", "Charging show"),
-                tr("20 анимаций", "20 animations"),
-                color = Tile.Yellow, onClick = { open(Screen.EVENTS) },
-            ) { Arrow() }
-            GroupItem(
-                Pos.Last, Icons.Rounded.AccountBalanceWallet, tr("Платежи", "Payments"),
-                tr("JazzCash и банки", "JazzCash & banks"),
-                color = Tile.Teal, onClick = { open(Screen.EVENTS) },
-            ) { Arrow() }
         }
     }
 }
