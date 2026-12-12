@@ -89,6 +89,7 @@ class IslandService : AccessibilityService() {
     private var display: FrameLayout? = null
     private var touch: TouchRoot? = null
     private var networkRateMonitor: NetworkRateMonitor? = null
+    private var chargingAnimWindow: ChargingAnimWindow? = null
     private var backdrop: IslandBackdropBlur? = null
     private var bubbleBackdrop: IslandBackdropBlur? = null
     private var backdropGeometry: com.akira.island.island.BackdropGeometry? = null
@@ -219,6 +220,7 @@ class IslandService : AccessibilityService() {
         runCatching { displays?.registerDisplayListener(displayListener, handler) }
 
         createWindows()
+        chargingAnimWindow = ChargingAnimWindow(this, scope).also { runCatching { it.start() } }
         KeepAliveService.sync(this)
         IslandTile.refresh(this)
         events = SystemEvents(this).also { runCatching { it.start() } }
@@ -856,6 +858,9 @@ class IslandService : AccessibilityService() {
     }
 
     override fun onDestroy() {
+        // Clear the flag too: a stale true would replay the animation on the next service start.
+        IslandBus.chargingAnim.value = false
+        chargingAnimWindow?.stop(); chargingAnimWindow = null
         faceUnlock?.stop(); faceUnlock = null
         networkRateMonitor?.stop(); networkRateMonitor = null
         backdropClosed = true

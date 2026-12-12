@@ -57,6 +57,7 @@ import com.akira.island.data.SettingsRepo
 import com.akira.island.service.LiveDebug
 import com.akira.island.service.NotifDebug
 import com.akira.island.service.PayDebug
+import com.akira.island.ui.glass
 import com.akira.island.ui.Group
 import com.akira.island.ui.GroupItem
 import com.akira.island.ui.GroupToggle
@@ -158,7 +159,7 @@ fun InstructionScreen(onBack: () -> Unit) {
 @Composable
 private fun Step(n: Int, title: String, text: String) {
     Row(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Ui.Card).padding(18.dp),
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(32.dp)).padding(18.dp),
     ) {
         Box(Modifier.size(34.dp).clip(CircleShape).background(Ui.Primary), contentAlignment = Alignment.Center) {
             Text("$n", color = Ui.OnPrimary, fontWeight = FontWeight.Bold, fontSize = 16.sp)
@@ -193,7 +194,7 @@ fun AppInfoScreen(open: (Screen) -> Unit) {
     val version = remember { UpdateChecker.currentVersion(context) }
     var notes by remember { mutableStateOf(false) }
 
-    Page(tr("О приложении", "About")) {
+    Page(tr("О приложении", "Info")) {
         AppHeader(version, update)
         UpdateSection()
 
@@ -254,7 +255,7 @@ fun AppInfoScreen(open: (Screen) -> Unit) {
 @Composable
 private fun AppHeader(version: String, update: UpdateState) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Ui.Card).padding(vertical = 26.dp, horizontal = 20.dp),
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(32.dp)).padding(vertical = 26.dp, horizontal = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         // Как значок приложения на рабочем столе: капсула на сиреневом
@@ -327,7 +328,7 @@ fun IdeaScreen(onBack: () -> Unit) {
 internal fun InfoText(text: String) {
     Text(
         text, color = Ui.Sub, fontSize = 14.sp, lineHeight = 20.sp,
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Ui.Card).padding(20.dp),
+        modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(32.dp)).padding(20.dp),
     )
 }
 
@@ -412,7 +413,7 @@ private fun DumpScreen(title: String, intro: String, empty: String, items: List<
             items.forEach { dump ->
                 Text(
                     dump, color = Ui.Text, fontSize = 12.sp, lineHeight = 17.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(Ui.Card).padding(16.dp),
+                    modifier = Modifier.fillMaxWidth().glass(RoundedCornerShape(32.dp)).padding(16.dp),
                 )
             }
         }

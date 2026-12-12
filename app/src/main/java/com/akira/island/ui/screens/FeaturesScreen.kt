@@ -97,7 +97,7 @@ fun FeaturesScreen(open: (Screen) -> Unit) {
     var confirmReset by remember { mutableStateOf(false) }
     var languageDialog by remember { mutableStateOf(false) }
 
-    Page(tr("Функции", "Features"), action = { SettingsSearchAction(open) }) {
+    Page(tr("Функции", "Tools"), action = { SettingsSearchAction(open) }) {
         SectionHeader(tr("Что показывает остров", "What the island shows"))
         Group {
             GroupItem(Pos.First, Icons.Rounded.Dashboard, tr("Динамические карточки", "Dynamic cards"),
@@ -148,7 +148,7 @@ fun FeaturesScreen(open: (Screen) -> Unit) {
     if (confirmReset) {
         AlertDialog(
             onDismissRequest = { confirmReset = false },
-            containerColor = Ui.Card,
+            containerColor = Ui.Dialog,
             title = { Text(tr("Сбросить настройки?", "Reset settings?")) },
             text = {
                 Text(tr("Размер, цвета, анимации, карточки и события вернутся к значениям по умолчанию.",

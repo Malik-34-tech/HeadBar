@@ -5,19 +5,21 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 
-/** Тёмная тема с лавандовым акцентом, как на скриншотах. */
+/** Liquid-glass тема: глубокий индиго-фон, полупрозрачные стеклянные капсулы, белый текст. */
 object Ui {
-    val Bg = Color(0xFF16151B)
-    val Card = Color(0xFF27262D)
-    val IconBg = Color(0xFF35343D)
-    val Primary = Color(0xFFC6C3F7)
-    val OnPrimary = Color(0xFF2F2D4C)
-    val Text = Color(0xFFE6E1E9)
-    val Sub = Color(0xFFA9A6B1)
-    val Divider = Color(0xFF47464F)
-    val Nav = Color(0xFF25242B)
+    val Bg = Color(0xFF14102E)
+    val Card = Color(0x24FFFFFF)
+    val IconBg = Color(0x2EFFFFFF)
+    val Primary = Color(0xFFF9A8D4)
+    val OnPrimary = Color(0xFF4A044E)
+    val Text = Color.White
+    val Sub = Color(0xBFFFFFFF)
+    val Divider = Color(0x2EFFFFFF)
+    val Nav = Color(0x24FFFFFF)
     val Pink = Color(0xFFFBDDF4)
-    val Outline = Color(0xFF908D99)
+    val Outline = Color(0x66FFFFFF)
+    val GlassBorder = Color(0x59FFFFFF)
+    val Dialog = Color(0xFF2B2358)
 }
 
 /** Цвета значков у пунктов настроек — как в «Настройках» iPhone: у каждой категории свой. */
@@ -38,17 +40,17 @@ object Tile {
 fun IslandTheme(content: @Composable () -> Unit) {
     MaterialTheme(
         colorScheme = darkColorScheme(
-            primary = Ui.Primary,
-            onPrimary = Ui.OnPrimary,
+            primary = Color(0xFFEC4899),
+            onPrimary = Color.White,
             secondary = Ui.Primary,
             background = Ui.Bg,
-            onBackground = Ui.Text,
-            surface = Ui.Card,
-            onSurface = Ui.Text,
-            surfaceVariant = Ui.IconBg,
+            onBackground = Color.White,
+            surface = Ui.Dialog,
+            onSurface = Color.White,
+            surfaceVariant = Color(0xFF3A3170),
             onSurfaceVariant = Ui.Sub,
-            surfaceContainerHigh = Ui.Card,
-            outline = Ui.Outline,
+            surfaceContainerHigh = Ui.Dialog,
+            outline = Color(0xFF8B84B8),
         ),
         typography = InterTypography,
         content = content,

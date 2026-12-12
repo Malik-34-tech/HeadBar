@@ -7,7 +7,7 @@ import android.graphics.drawable.Icon
 import android.os.Build
 import android.widget.Toast
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountBalance
+import androidx.compose.material.icons.rounded.CreditCard
 import androidx.compose.material.icons.rounded.AddBox
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PowerSettingsNew
@@ -39,7 +39,7 @@ fun BanksScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val running by IslandBus.serviceRunning.collectAsState()
 
-    Page(tr("Банк не пускает", "Bank app won't open"), onBack,
+    Page(tr("Банк не пускает", "Banking apps"), onBack,
         subtitle = tr("Банк пишет, что обнаружено стороннее приложение или спец. возможности?",
             "Your bank says it detected a third-party app or accessibility service?")) {
         InfoText(
@@ -103,7 +103,7 @@ private fun addTile(context: Context) {
 /** Пункт «Банк не пускает» — на главной, рядом с «Чтобы остров не закрывался». */
 @Composable
 internal fun BanksItem(pos: Pos, open: (Screen) -> Unit) {
-    GroupItem(pos, Icons.Rounded.AccountBalance, tr("Банк не пускает", "Bank app won't open"),
-        tr("Плитка, чтобы выключать остров на время", "A tile to turn the island off for a while"),
+    GroupItem(pos, Icons.Rounded.CreditCard, tr("Банк не пускает", "Banking apps"),
+        tr("Плитка, чтобы выключать остров на время", "Quick pause tile"),
         onClick = { open(Screen.BANKS) }, color = Tile.Indigo) { Arrow() }
 }

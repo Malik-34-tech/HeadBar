@@ -27,6 +27,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.AccessibilityNew
+import androidx.compose.material.icons.rounded.AccountBalanceWallet
+import androidx.compose.material.icons.rounded.AllInclusive
 import androidx.compose.material.icons.rounded.Alarm
 import androidx.compose.material.icons.rounded.Bluetooth
 import androidx.compose.material.icons.rounded.Bolt
@@ -38,10 +40,9 @@ import androidx.compose.material.icons.rounded.Navigation
 import androidx.compose.material.icons.rounded.Nfc
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.NotificationsOff
-import androidx.compose.material.icons.rounded.PowerSettingsNew
-import androidx.compose.material.icons.rounded.Science
+import androidx.compose.material.icons.rounded.PlayCircle
 import androidx.compose.material.icons.rounded.SystemUpdate
-import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.VpnKey
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -77,6 +78,7 @@ import com.akira.island.island.Ios
 import com.akira.island.island.rememberHaptic
 import com.akira.island.service.NotificationParser
 import com.akira.island.service.SystemBanners
+import com.akira.island.ui.glass
 import com.akira.island.ui.Group
 import com.akira.island.ui.GroupItem
 import com.akira.island.ui.ItemIcon
@@ -162,11 +164,11 @@ fun HomeScreen(open: (Screen) -> Unit) {
         }
 
         ToggleCard(
-            Icons.Rounded.PowerSettingsNew,
-            tr("Остров включён", "Island on"),
+            Icons.Rounded.AllInclusive,
+            tr("Остров включён", "Island active"),
             when {
                 !perms.accessibility -> tr("Сначала включите службу в спец. возможностях", "First turn on the service in Accessibility")
-                running -> tr("Капсула показывается над камерой", "The capsule shows over the camera")
+                running -> tr("Капсула показывается над камерой", "Capsule floats over the camera")
                 else -> tr("Служба запускается…", "The service is starting…")
             },
             s.enabled, color = Tile.Green,
@@ -174,19 +176,30 @@ fun HomeScreen(open: (Screen) -> Unit) {
 
         Group {
             GroupItem(
-                Pos.First, Icons.Rounded.VerifiedUser, tr("Разрешения", "Permissions"),
-                if (missing.isEmpty()) tr("Всё включено", "All granted") else tr("Нужно включить: ", "Needed: ") + missing.joinToString(", "),
+                Pos.First, Icons.Rounded.VpnKey, tr("Разрешения", "Access"),
+                if (missing.isEmpty()) tr("Всё включено", "Everything granted") else tr("Нужно включить: ", "Needed: ") + missing.joinToString(", "),
                 color = if (missing.isEmpty()) Tile.Green else Tile.Orange,
                 onClick = { open(Screen.PERMISSIONS) },
-            ) { if (missing.isEmpty()) Arrow() else CountBadge(missing.size) }
+                trailing = if (missing.isEmpty()) null else ({ CountBadge(missing.size) }),
+            )
             // На виду: на Xiaomi, Oppo, Samsung остров иначе пропадает, и люди не знают почему
             KeepAliveItem(Pos.Middle, open)
             // И про банки, которые не пускают, пока остров включён
             BanksItem(Pos.Middle, open)
             GroupItem(
-                Pos.Last, Icons.Rounded.Science, tr("Проверка", "Try it"),
-                tr("Событие, сообщение, звонок, оплата — прямо в острове", "An event, message, call, payment — right in the island"),
+                Pos.Middle, Icons.Rounded.PlayCircle, tr("Проверка", "Test drive"),
+                tr("Событие, сообщение, звонок, оплата — прямо в острове", "Try every event live"),
                 color = Tile.Purple, onClick = { open(Screen.TESTS) },
+            ) { Arrow() }
+            GroupItem(
+                Pos.Middle, Icons.Rounded.Bolt, tr("Анимация зарядки", "Charging show"),
+                tr("20 анимаций", "20 animations"),
+                color = Tile.Yellow, onClick = { open(Screen.EVENTS) },
+            ) { Arrow() }
+            GroupItem(
+                Pos.Last, Icons.Rounded.AccountBalanceWallet, tr("Платежи", "Payments"),
+                tr("JazzCash и банки", "JazzCash & banks"),
+                color = Tile.Teal, onClick = { open(Screen.EVENTS) },
             ) { Arrow() }
         }
     }
@@ -199,9 +212,7 @@ private fun StartCard(onOpen: () -> Unit, onHelp: () -> Unit) {
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(28.dp))
-            .background(Ui.Primary.copy(alpha = 0.14f))
-            .border(1.dp, Ui.Primary.copy(alpha = 0.35f), RoundedCornerShape(28.dp))
+            .glass(RoundedCornerShape(32.dp))
             .padding(20.dp),
     ) {
         Text(tr("Включите остров", "Turn on the island"), color = Ui.Text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
@@ -258,7 +269,7 @@ internal fun restrictedHelp(): String = tr(
 @Composable
 private fun DoubleBannerCard(app: String, onFix: () -> Unit, onHide: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(Ui.Card).padding(20.dp),
+        Modifier.fillMaxWidth().glass(RoundedCornerShape(32.dp)).padding(20.dp),
     ) {
         Text(tr("Сообщения приходят дважды?", "Messages show up twice?"), color = Ui.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.height(6.dp))
@@ -289,7 +300,7 @@ fun PermissionsScreen(onBack: () -> Unit, open: (Screen) -> Unit) {
         if (result.values.none { it } && !Perms.calls(context)) Perms.openAppDetails(context)
     }
 
-    Page(tr("Разрешения", "Permissions"), onBack,
+    Page(tr("Разрешения", "Access"), onBack,
         subtitle = tr("Остров не хранит и не отправляет ваши уведомления, звонки и экраны: разрешения нужны, только чтобы показывать события",
             "The island doesn't store or send your notifications, calls or screens: permissions are only used to show events")) {
         Group {
@@ -344,7 +355,7 @@ fun TestsScreen(onBack: () -> Unit) {
     val context = LocalContext.current
     val haptic = rememberHaptic()
     val demos = remember { demos(context) }
-    Page(tr("Проверка", "Try it"), onBack,
+    Page(tr("Проверка", "Test drive"), onBack,
         subtitle = tr("Нажмите — пример появится в острове наверху экрана", "Tap — the example shows up in the island at the top of the screen")) {
         demos.chunked(2).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -361,7 +372,7 @@ fun TestsScreen(onBack: () -> Unit) {
 
 @Composable
 private fun DemoTile(d: Demo, modifier: Modifier, onClick: () -> Unit) {
-    Column(modifier.clip(RoundedCornerShape(24.dp)).background(Ui.Card).clickable(onClick = onClick).padding(16.dp)) {
+    Column(modifier.glass(RoundedCornerShape(32.dp)).clickable(onClick = onClick).padding(16.dp)) {
         ItemIcon(d.icon, d.color, 40.dp)
         Spacer(Modifier.height(14.dp))
         Text(d.title, color = Ui.Text, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, lineHeight = 20.sp)

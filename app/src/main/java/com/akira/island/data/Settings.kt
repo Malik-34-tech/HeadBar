@@ -46,6 +46,34 @@ enum class Elasticity(private val ru: String, private val en: String, val dampin
     val title: String get() = tr(ru, en)
 }
 
+/** Стиль анимации зарядки на весь экран: все рисуются кодом, без картинок и видео. */
+@Serializable
+enum class ChargingAnimStyle(private val ru: String, private val en: String) {
+    RING("Неоновое кольцо", "Neon ring"),
+    DOUBLE_RING("Двойное кольцо", "Double ring"),
+    WAVE("Волна", "Wave"),
+    BUBBLES("Пузырьки", "Bubbles"),
+    PARTICLES("Искры", "Sparkles"),
+    STARS("Звёзды", "Stars"),
+    MINIMAL("Минимализм", "Minimal"),
+    BOLT("Молния", "Bolt"),
+    NEON_FRAME("Неоновая рамка", "Neon frame"),
+    BATTERY("Батарея", "Battery"),
+    DOTS("Точки по кругу", "Orbit dots"),
+    BARS("Эквалайзер", "Equalizer"),
+    PULSE_LINE("Пульс", "Pulse line"),
+    RIPPLE("Круги на воде", "Ripples"),
+    FIREFLIES("Светлячки", "Fireflies"),
+    RAIN("Световой дождь", "Light rain"),
+    AURORA("Северное сияние", "Aurora"),
+    HEX("Соты", "Hex grid"),
+    SPIRAL("Спираль", "Spiral"),
+    COMET("Комета", "Comet"),
+    ;
+
+    val title: String get() = tr(ru, en)
+}
+
 @Serializable
 enum class TapAction(private val ru: String, private val en: String) {
     EXPAND("Раскрыть капсулу", "Expand the capsule"),
@@ -240,7 +268,7 @@ data class IslandSettings(
     /** На экране блокировки в капсуле замок; после разблокировки он уходит */
     val evLock: Boolean = true,
     val evDnd: Boolean = true,
-    /** Экран оплаты телефоном (T-Pay, SberPay, Mir Pay, Google Кошелёк…) — «Оплата · К терминалу» */
+    /** Экран оплаты телефоном (JazzCash, Easypaisa, SadaPay, NayaPay, Google Кошелёк…) — «Оплата · К терминалу» */
     val evPayReady: Boolean = true,
     /** «К терминалу» сразу при открытии банка или кошелька, а не только на экране оплаты телефоном */
     val payHintOnOpen: Boolean = false,
@@ -431,9 +459,16 @@ data class IslandSettings(
     val collapseOnShade: Boolean = false,
     val hideOnAod: Boolean = false,
     val hideWhileRecording: Boolean = false,
-    val evVpn: Boolean = false,
-    val evHotspot: Boolean = false,
+    val evVpn: Boolean = true,
+    val evHotspot: Boolean = true,
     val evDebugging: Boolean = false,
+    /** Анимация зарядки на весь экран при подключении зарядного устройства */
+    val chargingAnimEnabled: Boolean = true,
+    val chargingAnimStyle: ChargingAnimStyle = ChargingAnimStyle.RING,
+    val chargingAnimColor: Long = 0xFF30D158,
+    /** Сколько секунд видна анимация зарядки, если её не закрыли касанием */
+    val chargingAnimSeconds: Int = 5,
+    val chargingAnimPercent: Boolean = true,
     /** -1 preserves the automatic capsule/card radius. */
     val cornerRadius: Int = -1,
     val notchTopRadius: Int = 0,

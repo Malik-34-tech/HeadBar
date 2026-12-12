@@ -154,13 +154,25 @@ object NotificationParser {
         val value = ex.getInt(Notification.EXTRA_PROGRESS, 0)
         val indeterminate = ex.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
         val ongoing = n.flags and Notification.FLAG_ONGOING_EVENT != 0
-        val hasProgress = !isMedia && ((max > 0 && value < max) || (indeterminate && ongoing))
+        // Some apps (MovieBox and similar downloaders) draw their own notification layout and
+        // never set the standard progress extras; without this their downloads stay invisible.
+        val transferText = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        // Only without standard extras: a determinate progress that reached its max is finished
+        // and must leave the island, even if its text still says "Downloading".
+        val transferLike = !isMedia && max <= 0 && isTransferLike(n.category, ongoing, title, transferText)
+        val hasProgress = !isMedia && ((max > 0 && value < max) || (indeterminate && ongoing) || transferLike)
         IslandBus.progress.value = IslandBus.progress.value.toMutableMap().apply {
             if (hasProgress) {
                 val detailText = listOf(Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT, Notification.EXTRA_SUB_TEXT)
                     .mapNotNull { key -> ex.getCharSequence(key)?.takeIf { it.length <= 1024 }?.toString() }
                     .distinct().joinToString("\n")
-                put(sbn.key, ProgressInfo(sbn.key, sbn.packageName, title, icon(context, sbn.packageName), value, max, indeterminate,
+                // No standard extras: "1.5MB/400.5MB" in the text still gives real progress.
+                val sizeFraction = if (transferLike && max <= 0) parseSizeFraction(detailText) else null
+                put(sbn.key, ProgressInfo(sbn.key, sbn.packageName, title, icon(context, sbn.packageName),
+                    if (sizeFraction != null) (sizeFraction * 1000).toInt() else value,
+                    if (sizeFraction != null) 1000 else max,
+                    // A fraction parsed from the text is real progress: show it, not a spinner.
+                    sizeFraction == null && (indeterminate || transferLike),
                     sbn.postTime, TransferDetailsParser.parse(detailText)))
             } else {
                 remove(sbn.key)
@@ -413,6 +425,57 @@ object NotificationParser {
         val pm = context.packageManager
         pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString()
     }.getOrDefault(pkg)
+}
+
+/**
+ * Ongoing download/upload whose notification carries no standard progress extras (custom layout,
+ * e.g. MovieBox): recognised by the progress category or by clear transfer words, so it still
+ * gets its own pill in the island instead of staying invisible.
+ */
+internal fun isTransferLike(category: String?, ongoing: Boolean, title: String, text: String): Boolean {
+    if (!ongoing || category == Notification.CATEGORY_CALL || category == Notification.CATEGORY_TRANSPORT) return false
+    if (category == Notification.CATEGORY_PROGRESS) return true
+    val haystack = (title + " " + text).lowercase()
+    return TransferWords.any { it in haystack }
+}
+
+private val TransferWords = listOf(
+    "download", "upload", "sending", "receiving",
+    "загрузка", "скачивание", "отправка", "получение",
+)
+
+/**
+ * "1.5MB/400.5MB" in the notification text (MovieBox style) as a 0..1 fraction, so the pill
+ * shows real progress even without standard progress extras. Speeds ("2.5 MB/s") never match:
+ * a size pair needs a number and unit on both sides of the slash.
+ */
+internal fun parseSizeFraction(text: String): Float? {
+    if (text.length > 4096) return null
+    val match = SizePair.findAll(text).take(2).toList().singleOrNull() ?: return null
+    val done = sizeBytes(match.groupValues[1], match.groupValues[2]) ?: return null
+    val total = sizeBytes(match.groupValues[3], match.groupValues[4]) ?: return null
+    if (total <= 0.0 || done < 0.0 || done > total) return null
+    return (done / total).toFloat()
+}
+
+private val SizePair = Regex(
+    "(?<![\\p{L}\\p{N}.,-])(\\d{1,9}(?:[.,]\\d{1,3})?)\\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB|B)\\s*/\\s*(\\d{1,9}(?:[.,]\\d{1,3})?)\\s*(KiB|MiB|GiB|TiB|KB|MB|GB|TB|B)(?![\\p{L}\\p{N}])",
+    RegexOption.IGNORE_CASE,
+)
+
+private fun sizeBytes(amount: String, unit: String): Double? {
+    val multiplier = when (unit.lowercase(java.util.Locale.ROOT)) {
+        "kib" -> 1024.0
+        "mib" -> 1048576.0
+        "gib" -> 1073741824.0
+        "tib" -> 1099511627776.0
+        "kb" -> 1000.0
+        "mb" -> 1000000.0
+        "gb" -> 1000000000.0
+        "tb" -> 1000000000000.0
+        else -> 1.0
+    }
+    return amount.replace(',', '.').toDoubleOrNull()?.times(multiplier)?.takeIf { it.isFinite() }
 }
 
 /** Приложения звонков без «звонковой» категории уведомлений: звонок узнаётся по кнопкам. */

@@ -21,21 +21,23 @@ object PayScreenParser {
 
     /** Сумма с разрядами и копейками: «89,99», «1 250», «50.000», «12500.5» */
     private const val NUMBER = """\d{1,3}(?:[ .,]?\d{3})*(?:[.,]\d{1,2})?"""
-    /** Валюта после суммы: «350 ₽», «12.50 USD», «500р» */
-    private const val CURRENCY = """₽|руб\.?|р\.?(?!\p{L})|RUB|RUR|USD|EUR|GBP|KZT|UAH|BYN|CNY|TRY|INR|IDR|PHP|MYR|THB|VND|BRL|""" +
+    /** Валюта после суммы: «350 ₽», «12.50 USD», «500р», «1,000 PKR», «500 Rs» */
+    private const val CURRENCY = """₽|руб\.?|р\.?(?!\p{L})|RUB|RUR|USD|EUR|GBP|KZT|UAH|BYN|CNY|TRY|INR|IDR|PHP|MYR|THB|VND|BRL|PKR|Rs\.?(?!\p{L})|""" +
         """AMD|GEL|UZS|AZN|KGS|€|£|₸|₴|₹|₱|₩|¥|฿|₫|₺|\$"""
-    /** Валюта перед суммой: «$12.50», «Rp 50.000», «₹500» */
-    private const val PREFIX = """[$€£₹₱₩¥฿₫₺₸]|R\$|Rp|RM|RUB|USD|EUR|INR|IDR|PHP|MYR|THB|KZT"""
+    /** Валюта перед суммой: «$12.50», «Rp 50.000», «₹500», «PKR 1,000», «Rs. 500» */
+    private const val PREFIX = """[$€£₹₱₩¥฿₫₺₸]|R\$|Rp|RM|RUB|USD|EUR|INR|IDR|PHP|MYR|THB|KZT|PKR|Rs\.?"""
 
+    // (?!\d) после суммы: без него «Rs. 1000» разбиралось как «Rs. 100» — первая группа цифр
+    // жадная, а обратного хода нет, пока за суммой не обязана идти валюта.
     /** Списание на экране: «−89,99 ₽», «- 1 250 ₽», «–$12.50». Нужна валюта или копейки — иначе это не деньги. */
     private val charge = Regex(
-        """(?<![\p{L}\p{N}])[−–-]\s?(?:($NUMBER)\s?($CURRENCY)?|($PREFIX)\s?($NUMBER))""",
+        """(?<![\p{L}\p{N}])[−–-]\s?(?:($NUMBER)(?!\d)\s?($CURRENCY)?|($PREFIX)\s?($NUMBER)(?!\d))""",
         RegexOption.IGNORE_CASE,
     )
 
     /** Сумма с валютой где угодно в тексте. Перед ней не цифра и не звёздочка — «*1234» это номер карты. */
     private val amount = Regex(
-        """(?<![\d*])$NUMBER\s?(?:$CURRENCY)|(?<!\p{L})(?:$PREFIX)\s?$NUMBER""",
+        """(?<![\d*])$NUMBER\s?(?:$CURRENCY)|(?<!\p{L})(?:$PREFIX)\s?$NUMBER(?!\d)""",
         RegexOption.IGNORE_CASE,
     )
 
@@ -54,7 +56,7 @@ object PayScreenParser {
     private val paidWords = Regex(
         "оплачено|оплачена|оплата прошла|оплата выполнена|оплата совершена|оплата успешна|успешная оплата|покупка совершена|" +
             "покупка прошла|платёж выполнен|платеж выполнен|платёж прошёл|платеж прошел|payment successful|payment complete|" +
-            "payment approved|\\bpaid\\b|аплачана|аплата прайшла|аплата выканана|плацёж выкананы|pembayaran berhasil|pago realizado|pagamento aprovado",
+            "payment approved|transaction successful|successfully paid|\\bpaid\\b|аплачана|аплата прайшла|аплата выканана|плацёж выкананы|pembayaran berhasil|pago realizado|pagamento aprovado",
         RegexOption.IGNORE_CASE,
     )
 
@@ -94,7 +96,7 @@ object PayScreenParser {
 
 /**
  * Экран приложения оплаты, пока оно открыто. Остров ждёт двух вещей:
- *  - экрана оплаты телефоном («Поднесите телефон к терминалу», T-Pay, SberPay, Mir Pay, Яндекс Пэй…) —
+ *  - экрана оплаты телефоном («Поднесите телефон к терминалу», JazzCash, Easypaisa, SadaPay, NayaPay…) —
  *    тогда в острове «Оплата · К терминалу», и она держится, пока не заплатите или не выйдете;
  *  - суммы оплаты («−89,99 ₽») — тогда сразу «Оплачено», не дожидаясь уведомления банка. Учитывается только
  *    списание, которого не было на экране, когда показался экран оплаты, и только если оно на экране одно —

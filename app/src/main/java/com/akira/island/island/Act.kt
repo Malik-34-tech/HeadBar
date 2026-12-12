@@ -31,7 +31,7 @@ sealed class Act(val id: String, val transient: Boolean = false) {
     data class MediaA(val m: MediaInfo) : Act("media") {
         override val pkg: String get() = m.pkg
     }
-    data class ProgressA(val p: ProgressInfo) : Act("progress") {
+    data class ProgressA(val p: ProgressInfo) : Act("progress:" + p.key) {
         override val pkg: String get() = p.pkg
     }
     data class CallA(val c: CallInfo) : Act("call") {

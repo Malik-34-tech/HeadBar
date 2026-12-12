@@ -1,6 +1,7 @@
 package com.akira.island.ui.screens
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Autorenew
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.PushPin
@@ -36,7 +37,7 @@ fun KeepAliveScreen(onBack: () -> Unit) {
     val (battery, _) = rememberOnResume { Perms.batteryUnrestricted(context) }
     val s by SettingsRepo.state.collectAsState()
 
-    Page(tr("Чтобы остров не закрывался", "Keep the island running"), onBack,
+    Page(tr("Чтобы остров не закрывался", "Stay running"), onBack,
         subtitle = tr("Прошивка телефона может выгружать остров в фоне — тогда он пропадает, пока его не включить снова",
             "Your phone's firmware may stop the island in the background — then it disappears until you turn it on again")) {
         // Процесс со службой на переднем плане Android не закрывает, когда приложение смахивают из недавних
@@ -84,8 +85,8 @@ fun KeepAliveScreen(onBack: () -> Unit) {
 /** Пункт «Чтобы остров не закрывался» — в «Разрешениях» и «О приложении». */
 @Composable
 internal fun KeepAliveItem(pos: Pos, open: (Screen) -> Unit) {
-    GroupItem(pos, Icons.Rounded.BatteryChargingFull, tr("Чтобы остров не закрывался", "Keep the island running"),
-        tr("Батарея, автозапуск и закрепление в недавних", "Battery, autostart and locking in recent apps"),
+    GroupItem(pos, Icons.Rounded.Autorenew, tr("Чтобы остров не закрывался", "Stay running"),
+        tr("Батарея, автозапуск и закрепление в недавних", "Battery & auto-start"),
         onClick = { open(Screen.KEEPALIVE) }, color = Tile.Green) { Arrow() }
 }
 

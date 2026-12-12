@@ -9,23 +9,35 @@ class GroupedProgressTest {
         ProgressInfo(key, "example.download", key, null, progress, max, unknown, time)
 
     @Test fun emptyAndSingleKeepTheirMeaning() {
-        assertNull(groupedProgress(emptyList()))
+        assertTrue(progressActivities(emptyList()).isEmpty())
         val one = download("one", 10, 20, 1)
-        assertEquals(one, groupedProgress(listOf(one)))
+        val activities = progressActivities(listOf(one))
+        assertEquals(1, activities.size)
+        assertEquals(one, activities.single().p)
+        assertEquals("progress:one", activities.single().id)
     }
 
-    @Test fun multipleDownloadsHaveStableIdentityAndNormalizedProgress() {
+    @Test fun multipleDownloadsAreSeparateActivitiesOldestFirst() {
         val a = download("a", 50, 100, 1)
         val b = download("b", 1000, 1000, 2)
-        val first = groupedProgress(listOf(a, b))!!
-        val reordered = groupedProgress(listOf(b.copy(postTime = 99), a))!!
-        assertEquals("downloads", first.key)
-        assertEquals(first, reordered)
-        assertEquals(0.75f, first.fraction, 0.001f)
+        val activities = progressActivities(listOf(b, a))
+        assertEquals(2, activities.size)
+        assertEquals(listOf(a, b), activities.map { it.p })
+        assertEquals(listOf("progress:a", "progress:b"), activities.map { it.id })
+        // Each keeps its own progress; nothing is averaged into one pill.
+        assertEquals(0.5f, activities[0].p.fraction, 0.001f)
+        assertEquals(1.0f, activities[1].p.fraction, 0.001f)
     }
 
-    @Test fun unknownSizesDoNotInventAnOverallPercentage() {
-        val result = groupedProgress(listOf(download("a", 20, 100, 1), download("b", 0, 0, 2, true)))!!
-        assertTrue(result.indeterminate)
+    @Test fun duplicateKeysNeverProduceDuplicateIds() {
+        val activities = progressActivities(listOf(download("a", 10, 100, 1), download("a", 20, 100, 2)))
+        assertEquals(listOf("progress:a"), activities.map { it.id })
+    }
+
+    @Test fun unknownSizesStayIndeterminatePerItem() {
+        val activities = progressActivities(listOf(download("a", 20, 100, 1), download("b", 0, 0, 2, true)))
+        assertEquals(2, activities.size)
+        assertFalse(activities[0].p.indeterminate)
+        assertTrue(activities[1].p.indeterminate)
     }
 }

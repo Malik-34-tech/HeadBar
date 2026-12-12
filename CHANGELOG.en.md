@@ -6,6 +6,19 @@ Versioning: the second number (1.5, 1.6…) means new and changed features, the 
 
 > Since 1.6.1 the app and the island speak English (Features → General → Language). Earlier versions were in Russian only, so older entries give the Russian label in brackets.
 
+## [1.8.0] — 2026-12-12
+
+### ✨ New features
+- Brand-new liquid glass design: gradient background with soft glows, glass capsules everywhere — on/off options one per line, tap-to-open options two per line, and a floating glass capsule menu (Main / Tools / Style / Info). Options were renamed (Island active, Access, Stay running, Banking apps, Test drive) with new icons, and Charging show + Payments shortcuts were added to the home screen.
+- Charging animations: plug in the charger and a full-screen animation shows, Pika-style but drawn in code so the app stays light. 20 styles (neon ring, wave, bubbles, sparkles, aurora, comet and more) with a live preview gallery in Settings → Events → Charging animation; color, duration and percentage are customizable, tap to dismiss.
+- Every download and upload now gets its own pill in the island instead of one grouped "Downloads: N" — a download and a sending file show separately, each with its own progress.
+- Download notifications from more apps (such as MovieBox) now appear in the island, even when the app draws its own notification without a standard progress bar.
+- Hotspot and VPN cards are on by default: the hotspot card stays visible while the hotspot is on, and a banner shows when a VPN connects or disconnects.
+- Payments are now Pakistan-focused: JazzCash, Easypaisa, SadaPay, NayaPay, Meezan, HBL, UBL, MCB, Bank Alfalah and Allied Bank are recognised, amounts in PKR/Rs are understood, and Pakistani bank SMS counts towards "Paid". The old Russian payment apps (Mir Pay, SberPay, T-Pay and others) were removed; Google Wallet and Samsung Wallet stay.
+
+### 🛠 Fixes
+- "Hold near reader" no longer pops up in games such as Yalla Ludo: the hint on opening an app now requires a known payment app or a bank/wallet-looking package, not just any app that declares a card-emulation service.
+
 ## [1.7.2] — 2026-11-15
 
 ### 🛠 Fixes

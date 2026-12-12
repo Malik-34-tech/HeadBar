@@ -1,6 +1,7 @@
 package com.akira.island.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -41,20 +42,34 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.akira.island.core.tr
+
+/** Стеклянная поверхность: мягкая тень, полупрозрачный градиент и тонкая светлая рамка. */
+fun Modifier.glass(shape: Shape): Modifier = this
+    .shadow(10.dp, shape)
+    .clip(shape)
+    .background(
+        Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.20f), Color.White.copy(alpha = 0.08f))),
+        shape,
+    )
+    .border(1.dp, Ui.GlassBorder, shape)
 
 @Composable
 fun IslandSwitch(checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean = true) {
@@ -70,13 +85,13 @@ fun IslandSwitch(checked: Boolean, onChange: (Boolean) -> Unit, enabled: Boolean
             )
         },
         colors = SwitchDefaults.colors(
-            checkedThumbColor = Ui.OnPrimary,
-            checkedTrackColor = Ui.Primary,
-            checkedIconColor = Ui.Primary,
-            checkedBorderColor = Ui.Primary,
-            uncheckedThumbColor = Ui.Outline,
-            uncheckedTrackColor = Ui.Bg,
-            uncheckedBorderColor = Ui.Outline,
+            checkedThumbColor = Color(0xFFD946EF),
+            checkedTrackColor = Color.White,
+            checkedIconColor = Color.White,
+            checkedBorderColor = Color.White,
+            uncheckedThumbColor = Color.White.copy(alpha = 0.9f),
+            uncheckedTrackColor = Color.White.copy(alpha = 0.25f),
+            uncheckedBorderColor = Color.White.copy(alpha = 0.4f),
             uncheckedIconColor = Ui.Bg,
         ),
     )
@@ -103,7 +118,7 @@ fun Page(
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (onBack != null) {
                 Box(
-                    Modifier.size(48.dp).clip(CircleShape).background(Ui.Card).clickable(onClick = onBack),
+                    Modifier.size(48.dp).glass(CircleShape).clickable(onClick = onBack),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(Icons.AutoMirrored.Rounded.ArrowBack, tr("Назад", "Back"), tint = Ui.Text)
@@ -128,10 +143,10 @@ fun Page(
         if (subtitle != null) {
             Text(
                 subtitle,
-                color = Ui.Sub.copy(alpha = 0.6f),
+                color = Ui.Sub,
                 fontSize = 14.sp,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp),
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                lineHeight = 19.sp,
+                modifier = Modifier.fillMaxWidth().padding(start = 4.dp, top = 10.dp),
             )
         }
         Spacer(Modifier.height(18.dp))
@@ -155,19 +170,18 @@ fun Page(
 fun PillAction(text: String, onClick: () -> Unit) {
     Box(
         Modifier
-            .clip(CircleShape)
-            .background(Ui.IconBg)
+            .glass(CircleShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 18.dp, vertical = 14.dp),
     ) {
-        Text(text, color = Ui.Text.copy(alpha = 0.85f), fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+        Text(text, color = Ui.Text, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
 @Composable
 fun SectionHeader(text: String, trailing: (@Composable () -> Unit)? = null) {
     Row(Modifier.fillMaxWidth().padding(start = 4.dp, top = 8.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(text, color = Ui.Primary, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        Text(text, color = Ui.Text, fontSize = 17.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
         trailing?.invoke()
     }
 }
@@ -187,17 +201,17 @@ fun ToggleCard(
         Modifier
             .fillMaxWidth()
             .alpha(if (enabled) 1f else 0.45f)
-            .clip(RoundedCornerShape(28.dp))
-            .background(Ui.Card)
+            .glass(RoundedCornerShape(percent = 50))
             .clickable(enabled = enabled) { onChange(!checked) }
-            .padding(horizontal = 16.dp, vertical = 16.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.size(48.dp).clip(RoundedCornerShape(16.dp)).background(color ?: Ui.IconBg),
+            Modifier.size(48.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.16f))
+                .border(1.dp, Ui.GlassBorder, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
-            Icon(icon, null, tint = if (color != null) Color.White else Ui.Text, modifier = Modifier.size(if (color != null) 28.dp else 24.dp))
+            Icon(icon, null, tint = color ?: Color.White, modifier = Modifier.size(26.dp))
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
@@ -205,8 +219,6 @@ fun ToggleCard(
             if (subtitle != null) Text(subtitle, color = Ui.Sub, fontSize = 14.sp, lineHeight = 18.sp)
         }
         Spacer(Modifier.width(12.dp))
-        VerticalDivider(Modifier.height(36.dp), thickness = 2.dp, color = Ui.Divider)
-        Spacer(Modifier.width(14.dp))
         IslandSwitch(checked, onChange, enabled)
     }
 }
@@ -220,28 +232,35 @@ fun posOf(index: Int, count: Int): Pos = when {
     else -> Pos.Middle
 }
 
-private fun Pos.shape(): Shape = when (this) {
-    Pos.Single -> RoundedCornerShape(28.dp)
-    Pos.First -> RoundedCornerShape(28.dp, 28.dp, 6.dp, 6.dp)
-    Pos.Middle -> RoundedCornerShape(6.dp)
-    Pos.Last -> RoundedCornerShape(6.dp, 6.dp, 28.dp, 28.dp)
+private val LocalInGroup = compositionLocalOf { false }
+
+/**
+ * Пункты настроек стеклянными капсулами: переключатели и длинные пункты — по одному в строке,
+ * короткие пункты-ссылки — по два в строке.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun Group(content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalInGroup provides true) {
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            maxItemsInEachRow = 2,
+            content = content,
+        )
+    }
 }
 
-/** Склеенные строки настроек: одна карточка со скруглением сверху и снизу. */
+/** Значок пункта: цветной или белый значок в стеклянном круге. */
 @Composable
-fun Group(content: @Composable ColumnScope.() -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp), content = content)
-}
-
-/** Значок пункта: белый на цветном скруглённом квадрате, как в «Настройках» iPhone; без цвета — просто значок. */
-@Composable
-fun ItemIcon(icon: ImageVector, color: Color?, size: Dp = 36.dp) {
-    if (color == null) {
-        Icon(icon, null, tint = Ui.Text, modifier = Modifier.size(26.dp))
-    } else {
-        Box(Modifier.size(size).clip(RoundedCornerShape(size * 0.3f)).background(color), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = Color.White, modifier = Modifier.size(size * 0.6f))
-        }
+fun ItemIcon(icon: ImageVector, color: Color?, size: Dp = 44.dp) {
+    Box(
+        Modifier.size(size).clip(CircleShape).background(Color.White.copy(alpha = 0.16f))
+            .border(1.dp, Ui.GlassBorder, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        Icon(icon, null, tint = color ?: Color.White, modifier = Modifier.size(size * 0.55f))
     }
 }
 
@@ -255,29 +274,55 @@ fun GroupItem(
     color: Color? = null,
     badge: String? = null,
     onClick: (() -> Unit)? = null,
+    wide: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val half = !wide && LocalInGroup.current && pos != Pos.Single &&
+        (subtitle?.length ?: 0) <= 48 && title.length <= 26
+    val shape = if (!half && ((subtitle?.length ?: 0) > 48 || title.length > 26)) {
+        RoundedCornerShape(32.dp)
+    } else {
+        RoundedCornerShape(percent = 50)
+    }
     Row(
         Modifier
-            .fillMaxWidth()
-            .clip(pos.shape())
-            .background(Ui.Card)
+            .fillMaxWidth(if (half) 0.485f else 1f)
+            .glass(shape)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = if (half) 14.dp else 18.dp, vertical = if (half) 14.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         ItemIcon(icon, color)
-        Spacer(Modifier.width(if (color != null) 16.dp else 22.dp))
+        Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             // Метка переносится на следующую строку целиком, а название не разрывается
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(title, color = Ui.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp,
-                    modifier = Modifier.align(Alignment.CenterVertically))
+                Text(
+                    title, color = Ui.Text,
+                    fontSize = if (half) 15.5.sp else 17.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = if (half) 19.sp else 21.sp,
+                    maxLines = if (half) 2 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.align(Alignment.CenterVertically),
+                )
                 if (badge != null) Badge(badge, Modifier.align(Alignment.CenterVertically))
             }
-            if (subtitle != null) Text(subtitle, color = Ui.Sub, fontSize = 15.sp, lineHeight = 19.sp)
+            if (subtitle != null) {
+                Text(
+                    subtitle, color = Ui.Sub,
+                    fontSize = if (half) 12.5.sp else 14.sp,
+                    lineHeight = if (half) 16.sp else 18.sp,
+                    maxLines = if (half) 2 else Int.MAX_VALUE,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (half && trailing != null) {
+                Spacer(Modifier.height(6.dp))
+                trailing()
+            }
         }
-        if (trailing != null) {
+        if (!half && trailing != null) {
             Spacer(Modifier.width(12.dp))
             trailing()
         }
@@ -296,17 +341,16 @@ fun GroupRow(
     Row(
         Modifier
             .fillMaxWidth()
-            .clip(pos.shape())
-            .background(Ui.Card)
+            .glass(RoundedCornerShape(32.dp))
             .clickable(onClick = onClick)
-            .padding(horizontal = 20.dp, vertical = 14.dp),
+            .padding(horizontal = 18.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         leading()
-        Spacer(Modifier.width(16.dp))
+        Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(title, color = Ui.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, lineHeight = 21.sp)
-            if (subtitle != null) Text(subtitle, color = Ui.Sub, fontSize = 15.sp, lineHeight = 19.sp)
+            if (subtitle != null) Text(subtitle, color = Ui.Sub, fontSize = 14.sp, lineHeight = 18.sp)
         }
     }
 }
@@ -322,7 +366,10 @@ fun GroupToggle(
     badge: String? = null,
     onChange: (Boolean) -> Unit,
 ) {
-    GroupItem(pos, icon, title, subtitle, color = color, badge = badge, onClick = { onChange(!checked) }) { IslandSwitch(checked, onChange) }
+    GroupItem(
+        pos, icon, title, subtitle, color = color, badge = badge,
+        onClick = { onChange(!checked) }, wide = true,
+    ) { IslandSwitch(checked, onChange) }
 }
 
 /** Маленькая метка рядом с названием, например «Экспериментальный». */
@@ -335,7 +382,7 @@ fun Badge(text: String, modifier: Modifier = Modifier, color: Color = Tile.Orang
         fontWeight = FontWeight.SemiBold,
         lineHeight = 14.sp,
         maxLines = 1,
-        modifier = modifier.clip(CircleShape).background(color.copy(alpha = 0.16f)).padding(horizontal = 8.dp, vertical = 2.dp),
+        modifier = modifier.clip(CircleShape).background(color.copy(alpha = 0.22f)).padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }
 
@@ -343,7 +390,7 @@ fun Badge(text: String, modifier: Modifier = Modifier, color: Color = Tile.Orang
 @Composable
 fun IconAction(icon: ImageVector, description: String, onClick: () -> Unit) {
     Box(
-        Modifier.size(48.dp).clip(CircleShape).background(Ui.Card).clickable(onClick = onClick),
+        Modifier.size(48.dp).glass(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, description, tint = Ui.Text)
@@ -365,13 +412,12 @@ fun GroupSlider(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(pos.shape())
-            .background(Ui.Card)
-            .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 6.dp),
+            .glass(RoundedCornerShape(32.dp))
+            .padding(start = 18.dp, end = 18.dp, top = 16.dp, bottom = 6.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ItemIcon(icon, color)
-            Spacer(Modifier.width(if (color != null) 16.dp else 22.dp))
+            Spacer(Modifier.width(12.dp))
             Text(title, color = Ui.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             Text(label, color = Ui.Sub, fontSize = 15.sp)
         }
@@ -383,7 +429,7 @@ fun GroupSlider(
             colors = SliderDefaults.colors(
                 thumbColor = Ui.Primary,
                 activeTrackColor = Ui.Primary,
-                inactiveTrackColor = Ui.IconBg,
+                inactiveTrackColor = Color.White.copy(alpha = 0.25f),
             ),
         )
     }
@@ -407,13 +453,12 @@ fun GroupStepSlider(
     Column(
         Modifier
             .fillMaxWidth()
-            .clip(pos.shape())
-            .background(Ui.Card)
-            .padding(start = 20.dp, end = 14.dp, top = 16.dp, bottom = 8.dp),
+            .glass(RoundedCornerShape(32.dp))
+            .padding(start = 18.dp, end = 14.dp, top = 16.dp, bottom = 8.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             ItemIcon(icon, color)
-            Spacer(Modifier.width(if (color != null) 16.dp else 22.dp))
+            Spacer(Modifier.width(12.dp))
             Text(title, color = Ui.Text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             if (action != null) {
                 Text(
@@ -422,7 +467,7 @@ fun GroupStepSlider(
                 )
                 Spacer(Modifier.width(4.dp))
             }
-            Box(Modifier.clip(CircleShape).background(Ui.IconBg).padding(horizontal = 10.dp, vertical = 4.dp)) {
+            Box(Modifier.glass(CircleShape).padding(horizontal = 10.dp, vertical = 4.dp)) {
                 Text("$value $unit", color = Ui.Text, fontSize = 14.sp)
             }
         }
@@ -441,7 +486,7 @@ fun GroupStepSlider(
                 colors = SliderDefaults.colors(
                     thumbColor = Ui.Primary,
                     activeTrackColor = Ui.Primary,
-                    inactiveTrackColor = Ui.IconBg,
+                    inactiveTrackColor = Color.White.copy(alpha = 0.25f),
                 ),
                 modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
             )
@@ -456,7 +501,7 @@ fun GroupStepSlider(
 @Composable
 private fun StepButton(icon: ImageVector, onClick: () -> Unit) {
     Box(
-        Modifier.size(36.dp).clip(CircleShape).background(Ui.IconBg).clickable(onClick = onClick),
+        Modifier.size(36.dp).glass(CircleShape).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(icon, null, tint = Ui.Text, modifier = Modifier.size(18.dp))
@@ -474,21 +519,22 @@ fun <T> ChoiceDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        containerColor = Ui.Card,
+        containerColor = Ui.Dialog,
         titleContentColor = Ui.Text,
         title = { Text(title) },
         text = {
-            Column {
+            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 options.forEach { o ->
                     Row(
                         Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(RoundedCornerShape(18.dp))
+                            .background(Color.White.copy(alpha = 0.08f))
                             .clickable {
                                 onPick(o)
                                 onDismiss()
                             }
-                            .padding(vertical = 6.dp),
+                            .padding(horizontal = 8.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         RadioButton(

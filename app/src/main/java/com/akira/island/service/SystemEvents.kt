@@ -286,10 +286,12 @@ class SystemEvents(private val context: Context) {
                     Notice(tr("Зарядка", "Charging"), if (level >= 0) "$level%" else null, ic(R.drawable.ios_flash), Tints.Green,
                         battery = level.takeIf { it >= 0 }),
                 )
+                if (s.chargingAnimEnabled) IslandBus.chargingAnim.value = true
             }
 
             Intent.ACTION_POWER_DISCONNECTED -> {
                 lastPowerChange = SystemClock.elapsedRealtime()
+                IslandBus.chargingAnim.value = false
                 refreshBattery()
                 val level = IslandBus.battery.value.level
                 notice(
@@ -302,6 +304,7 @@ class SystemEvents(private val context: Context) {
             Intent.ACTION_USER_PRESENT -> onUnlocked()
 
             Intent.ACTION_SCREEN_OFF -> {
+                IslandBus.chargingAnim.value = false
                 IslandBus.screenOn.value = false
                 main.removeCallbacks(batterySample)
                 // Блокировка может включиться чуть позже экрана — заранее прячем тексты, если она вообще есть

@@ -9,6 +9,8 @@ internal object PaymentRules {
         val currency = when {
             Regex("byn|бел.*руб").containsMatchIn(raw) -> "BYN"
             Regex("rub|rur|руб|₽|(?:^|\\s)р\\.?(?:$|\\s)").containsMatchIn(raw) -> "RUB"
+            // Не \b: «Rs500» и «500rs» — тоже рупии, а между буквой и цифрой границы слова нет.
+            Regex("pkr|(?<![a-z])rs\\.?(?![a-z])|روپے").containsMatchIn(raw) -> "PKR"
             "usd" in raw || "$" in raw && "r$" !in raw -> "USD"
             "eur" in raw || "€" in raw -> "EUR"
             "brl" in raw || "r$" in raw -> "BRL"

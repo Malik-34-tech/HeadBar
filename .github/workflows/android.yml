@@ -38,7 +38,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       # Релиз выходит сам, когда в app/build.gradle.kts повышают versionName
-      # (или когда пушат тег v*). Описание на двух языках: CHANGELOG.en.md и CHANGELOG.md.
+      # (или когда пушат тег v*). Описание только на английском: CHANGELOG.en.md.
       # Если релиз этой версии уже есть, push в основную ветку обновляет его описание.
       - name: Version
         id: ver
@@ -167,17 +167,14 @@ jobs:
           name: OrbitBar-apk
           path: out
 
-      - name: Release notes from CHANGELOG.en.md and CHANGELOG.md
+      - name: Release notes from CHANGELOG.en.md
         run: |
           v="${TAG#v}"
           section() { awk -v v="$v" 'index($0, "## [" v "]") == 1 {f=1; next} /^## \[/ {f=0} f' "$1"; }
           {
             echo "## 🇬🇧 English"
             section CHANGELOG.en.md
-            printf '\n**Install:** download `OrbitBar.apk` below and open it on your phone. A new version installs over the old one, your settings are kept. **Coming from 1.6.0 or older:** uninstall the old version first — once, because the app now has a new signing key.\n\n---\n\n'
-            echo "## 🇷🇺 Русский"
-            section CHANGELOG.md
-            printf '\n**Установка:** скачайте `OrbitBar.apk` ниже и откройте на телефоне. Новая версия ставится поверх старой, настройки сохраняются. **С версии 1.6.0 и старше:** сначала удалите старую версию — один раз, потому что у приложения новый ключ подписи.\n'
+            printf '\n**Install:** download `OrbitBar.apk` below and open it on your phone. A new version installs over the old one, your settings are kept. **Coming from 1.6.0 or older:** uninstall the old version first — once, because the app now has a new signing key.\n'
           } > notes.md
           cat notes.md
 

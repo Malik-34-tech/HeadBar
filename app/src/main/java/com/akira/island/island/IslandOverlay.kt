@@ -114,7 +114,6 @@ import com.akira.island.core.Lyrics
 import com.akira.island.core.NoticeStyle
 import com.akira.island.core.Tints
 import com.akira.island.core.tr
-import com.akira.island.core.trf
 import com.akira.island.data.usesCardSurface
 import com.akira.island.data.BubbleSide
 import com.akira.island.data.Elasticity
@@ -286,7 +285,7 @@ fun IslandOverlay(
             }.let { if (it < 0) persistent.size else it } else persistent.size
             persistent.add(at, Act.MediaA(m))
         }
-        if (s.cardProgress) groupedProgress(progress.values.toList())?.let { persistent += Act.ProgressA(it) }
+        if (s.cardProgress) persistent += progressActivities(progress.values.toList())
         if (s.evHotspot && hotspot.enabled == true) persistent += Act.HotspotA(hotspot)
         // «Только при подключении» — зарядка не занимает остров всё время, пока телефон заряжается
         if (s.cardCharging && battery.charging && !s.chargingBrief) persistent += Act.ChargingA(battery)
@@ -1228,13 +1227,6 @@ fun expandedWidth(screen: Dp, s: IslandSettings): Dp {
 
 private val LocalActivities = staticCompositionLocalOf<List<Act>> { emptyList() }
 
-/** Stable aggregate: notification update times must not switch between downloads every second. */
-internal fun groupedProgress(items: List<com.akira.island.core.ProgressInfo>): com.akira.island.core.ProgressInfo? {
-    if (items.isEmpty()) return null
-    val first = items.minWithOrNull(compareBy<com.akira.island.core.ProgressInfo> { it.postTime }.thenBy { it.key })!!
-    if (items.size == 1) return first
-    val unknown = items.any { it.indeterminate || it.max <= 0 }
-    return first.copy(key = "downloads", title = trf("Загрузок: {0}", "Downloads: {0}", items.size),
-        progress = (items.sumOf { it.fraction.toDouble() } / items.size * 1000).toInt(), max = 1000,
-        indeterminate = unknown, transferDetails = null)
-}
+/** Every download/upload is its own activity, shown separately; oldest first so update times never reshuffle them. */
+internal fun progressActivities(items: List<com.akira.island.core.ProgressInfo>): List<Act.ProgressA> =
+    items.sortedWith(compareBy({ it.postTime }, { it.key })).distinctBy { it.key }.map { Act.ProgressA(it) }

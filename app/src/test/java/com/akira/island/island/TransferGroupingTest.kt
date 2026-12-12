@@ -9,14 +9,16 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class TransferGroupingTest {
-    @Test fun groupCannotBorrowSpeedOrEtaFromTheFirstOperation() {
+    @Test fun eachOperationKeepsItsOwnSpeedAndEta() {
         val a = ProgressInfo("a", "test.a", "File", null, 50, 100, false, 1, TransferDetails(1000.0, etaSeconds = 40))
-        assertEquals(a, groupedProgress(listOf(a)))
         val b = a.copy(key = "b", progress = 100, transferDetails = TransferDetails(100000.0, etaSeconds = 10))
-        val group = groupedProgress(listOf(a, b))!!
-        assertNull(group.transferDetails)
-        assertEquals(0.75f, group.fraction, 0.001f)
-        assertTrue(groupedProgress(listOf(a, b.copy(indeterminate = true)))!!.indeterminate)
+        val activities = progressActivities(listOf(a, b))
+        assertEquals(2, activities.size)
+        assertEquals(a, activities[0].p)
+        assertEquals(b, activities[1].p)
+        assertEquals(TransferDetails(1000.0, etaSeconds = 40), activities[0].p.transferDetails)
+        assertEquals(TransferDetails(100000.0, etaSeconds = 10), activities[1].p.transferDetails)
+        assertTrue(progressActivities(listOf(a, b.copy(indeterminate = true)))[1].p.indeterminate)
     }
     @Test fun oldSettingsDoNotEnablePollingAndAllExistingChoicesSurvive() {
         val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }

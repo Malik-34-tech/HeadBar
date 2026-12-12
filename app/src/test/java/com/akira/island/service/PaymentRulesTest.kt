@@ -54,4 +54,44 @@ class PaymentRulesTest {
         assertEquals("12.50 USD", PayScreenParser.amount("Карта *1234. Покупка 12.50 USD"))
         assertTrue(PayScreenParser.ready("Для оплаты поднесите телефон к терминалу"))
     }
+
+    @Test fun `hint on open never fires for games with an HCE service`() {
+        // Yalla Ludo declares a card-emulation service through an SDK — not a payment app.
+        assertFalse(PayMonitor.hintOnOpen("com.yalla.yallagames", setOf("com.yalla.yallagames")))
+        assertFalse(PayMonitor.hintOnOpen("com.yallagames.hd", setOf("com.yallagames.hd")))
+        assertFalse(PayMonitor.hintOnOpen("com.example.game", setOf("com.example.game")))
+        assertFalse(PayMonitor.hintOnOpen("com.example.game", emptySet()))
+    }
+
+    @Test fun `hint on open still fires for real payment apps`() {
+        assertTrue(PayMonitor.hintOnOpen("com.google.android.apps.walletnfcrel", emptySet()))
+        assertTrue(PayMonitor.hintOnOpen("com.samsung.android.spay", emptySet()))
+        assertTrue(PayMonitor.hintOnOpen("com.example.wallet", setOf("com.example.wallet")))
+        assertFalse(PayMonitor.hintOnOpen("com.example.wallet", emptySet()))
+        // Removed foreign payment apps no longer count.
+        assertFalse(PayMonitor.hintOnOpen("ru.nspk.mirpay", setOf("ru.nspk.mirpay")))
+    }
+
+    @Test fun `hint on open does not fire for QR wallets like JazzCash`() {
+        // JazzCash/Easypaisa pay by QR — no "hold near reader" just for opening them.
+        assertFalse(PayMonitor.hintOnOpen("com.techlogix.mobilinkcustomer", emptySet()))
+        assertFalse(PayMonitor.hintOnOpen("pk.com.telenor.phoenix", emptySet()))
+        assertFalse(PayMonitor.hintOnOpen("com.sadapay.app", emptySet()))
+        assertFalse(PayMonitor.hintOnOpen("com.nayapay.app", emptySet()))
+    }
+
+    @Test fun `pakistani rupee amounts are recognised`() {
+        assertEquals(PaymentRules.amountKey("Rs. 500"), PaymentRules.amountKey("500 PKR"))
+        assertEquals(PaymentRules.amountKey("PKR 1,000"), PaymentRules.amountKey("1000 Rs"))
+        assertNotEquals(PaymentRules.amountKey("500 PKR"), PaymentRules.amountKey("500 USD"))
+        assertEquals("Rs. 1,000", PayScreenParser.amount("Paid Rs. 1,000 to Ahmed"))
+        assertEquals("PKR 500", PayScreenParser.amount("PKR 500 debited from your account"))
+        assertEquals("500 PKR", PayScreenParser.amount("You paid 500 PKR"))
+        assertTrue(PayScreenParser.paid("Transaction successful"))
+        // No thousands separator: the whole number must be taken, not just its first group.
+        assertEquals("Rs. 1000", PayScreenParser.amount("Rs. 1000 debited from your account"))
+        assertEquals("PKR 10000", PayScreenParser.amount("PKR 10000 debited from your account"))
+        assertEquals(PaymentRules.amountKey("Rs500"), PaymentRules.amountKey("500 PKR"))
+        assertEquals(PaymentRules.amountKey("500rs"), PaymentRules.amountKey("PKR 500"))
+    }
 }

@@ -20,6 +20,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -35,11 +36,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Info
-import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Widgets
+import androidx.compose.material.icons.rounded.Brush
+import androidx.compose.material.icons.rounded.Explore
+import androidx.compose.material.icons.rounded.Help
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
@@ -54,15 +55,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color as ComposeColor
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.akira.island.R
 import com.akira.island.core.LangScope
 import com.akira.island.core.tr
 import com.akira.island.data.SettingsRepo
@@ -170,7 +170,40 @@ private fun AppRoot(launcherSettingsRequest: Int) {
     LangScope {
         WhatsNewDialog()
 
-        Box(Modifier.fillMaxSize().background(Ui.Bg)) {
+        Box(
+            Modifier.fillMaxSize().background(
+                Brush.linearGradient(
+                    listOf(ComposeColor(0xFF2E1065), ComposeColor(0xFF1E1B4B), ComposeColor(0xFF0F172A)),
+                ),
+            ),
+        ) {
+            Canvas(Modifier.fillMaxSize()) {
+                val radius = size.width * 0.55f
+                val pink = Offset(size.width * 0.92f, size.height * 0.02f)
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(ComposeColor(0xFFEC4899).copy(alpha = 0.55f), ComposeColor.Transparent),
+                        center = pink, radius = radius,
+                    ),
+                    radius = radius, center = pink,
+                )
+                val blue = Offset(size.width * -0.05f, size.height * 0.38f)
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(ComposeColor(0xFF2563EB).copy(alpha = 0.5f), ComposeColor.Transparent),
+                        center = blue, radius = radius,
+                    ),
+                    radius = radius, center = blue,
+                )
+                val cyan = Offset(size.width * 0.98f, size.height * 0.96f)
+                drawCircle(
+                    Brush.radialGradient(
+                        listOf(ComposeColor(0xFF06B6D4).copy(alpha = 0.45f), ComposeColor.Transparent),
+                        center = cyan, radius = radius,
+                    ),
+                    radius = radius, center = cyan,
+                )
+            }
             val key = stack.lastOrNull()?.name ?: "tab$tab"
             AnimatedContent(
                 targetState = key,
@@ -233,44 +266,42 @@ private fun AppRoot(launcherSettingsRequest: Int) {
 }
 
 /** Вкладки: главная, что показывает остров, как он выглядит, и о приложении — отдельно от настроек. */
-private fun tabTitles() = listOf(tr("Главная", "Home"), tr("Функции", "Features"), tr("Оформление", "Appearance"), tr("О приложении", "About"))
+private fun tabTitles() = listOf(tr("Главная", "Main"), tr("Функции", "Tools"), tr("Оформление", "Style"), tr("О приложении", "Info"))
 
 @Composable
 private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
     val icons = listOf(
-        ImageVector.vectorResource(R.drawable.ic_tab_island),
-        Icons.Rounded.Widgets,
-        Icons.Rounded.Palette,
-        Icons.Rounded.Info,
+        Icons.Rounded.Explore,
+        Icons.Rounded.Tune,
+        Icons.Rounded.Brush,
+        Icons.Rounded.Help,
     )
     Row(
         Modifier
             .navigationBarsPadding()
-            .padding(start = 14.dp, end = 14.dp, bottom = 12.dp)
+            .padding(start = 26.dp, end = 26.dp, bottom = 30.dp)
             .widthIn(max = 480.dp)
             .fillMaxWidth()
-            .shadow(16.dp, RoundedCornerShape(30.dp))
-            .clip(RoundedCornerShape(30.dp))
-            .background(Ui.Nav)
-            .padding(6.dp),
+            .glass(CircleShape)
+            .padding(horizontal = 10.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         tabTitles().forEachIndexed { i, title ->
             val on = i == selected
-            val pill by animateColorAsState(if (on) Ui.Primary else Ui.Nav, tween(200), label = "tab")
+            val pill by animateColorAsState(if (on) ComposeColor.White else ComposeColor.Transparent, tween(200), label = "tab")
             Column(
                 Modifier
                     .weight(1f)
-                    .clip(RoundedCornerShape(24.dp))
+                    .clip(CircleShape)
                     .clickable { onSelect(i) }
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(Modifier.size(width = 56.dp, height = 32.dp).clip(CircleShape).background(pill), contentAlignment = Alignment.Center) {
-                    Icon(icons[i], title, tint = if (on) Ui.OnPrimary else Ui.Text, modifier = Modifier.size(24.dp))
+                    Icon(icons[i], title, tint = if (on) ComposeColor(0xFF6D28D9) else ComposeColor.White.copy(alpha = 0.7f), modifier = Modifier.size(24.dp))
                 }
-                Spacer(Modifier.height(4.dp))
-                TabLabel(title, if (on) Ui.Text else Ui.Sub, on)
+                Spacer(Modifier.height(2.dp))
+                TabLabel(title, if (on) ComposeColor.White else ComposeColor.White.copy(alpha = 0.7f), on)
             }
         }
     }
@@ -281,7 +312,7 @@ private fun BottomBar(selected: Int, onSelect: (Int) -> Unit) {
 private fun TabLabel(text: String, color: androidx.compose.ui.graphics.Color, bold: Boolean) {
     val measurer = rememberTextMeasurer()
     val base = LocalTextStyle.current
-    val weight = if (bold) FontWeight.SemiBold else FontWeight.Medium
+    val weight = if (bold) FontWeight.Bold else FontWeight.Medium
     BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 2.dp), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
         val size = remember(text, room, weight) {

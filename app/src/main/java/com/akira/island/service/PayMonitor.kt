@@ -37,25 +37,31 @@ object PayMonitor {
     private val known = setOf(
         "com.google.android.apps.walletnfcrel", // Google Кошелёк / Google Pay
         "com.samsung.android.spay", // Samsung Wallet
-        "ru.nspk.mirpay", // Mir Pay
-        "com.idamob.tinkoff.android", // Т-Банк (T-Pay)
-        "ru.alfabank.mobile.android", // Альфа-Банк (Alfa Pay)
-        "ru.sberbankmobile", // СберБанк (SberPay)
-        "ru.vtb24.mobilebanking.android", // ВТБ
-        "ru.raiffeisennews", // Райффайзен
-        "ru.gazprombank.android.mobilebank.app", // Газпромбанк
-        "ru.sovcomcard.halva.v1", // Халва
-        "ru.mts.money", // МТС Банк
-        "com.paypal.android.p2pmobile",
-        "com.revolut.revolut",
-        "com.belkartpay.belkartpay",
+        "com.techlogix.mobilinkcustomer", // JazzCash
+        "pk.com.telenor.phoenix", // Easypaisa
+        "com.sadapay.app", // SadaPay
+        "com.nayapay.app", // NayaPay
+        "invo8.meezan.mb", // Meezan Bank
+        "com.hbl.android.hblmobilebanking", // HBL Mobile
+        "app.com.brd", // UBL Digital
+        "com.mcb.mcblive", // MCB Live
+        "com.base.bankalfalah", // Alfa by Bank Alfalah
+        "com.ofss.digx.mobile.android.allied", // myABL (Allied Bank)
     )
 
     /** Кошельки: показали сумму у себя на экране — значит, это и есть оплата. */
     private val wallets = setOf(
         "com.google.android.apps.walletnfcrel",
         "com.samsung.android.spay",
-        "ru.nspk.mirpay",
+    )
+
+    /**
+     * Не платёжные приложения, хотя и объявляют службу эмуляции карты (SDK внутри игры):
+     * без этого списка «К терминалу» всплывало прямо в Yalla Ludo.
+     */
+    private val notPayApps = setOf(
+        "com.yalla.yallagames", // Yalla Ludo
+        "com.yallagames.hd", // Yalla Ludo HD
     )
 
     /**
@@ -72,17 +78,16 @@ object PayMonitor {
 
     /** Уведомления этих приложений тоже разбираются как оплата: банки, которых нет в списке выше. */
     private val bankish = Regex(
-        "bank|banking|sber|tinkoff|tbank|vtb|alfa|raiff|sovcom|halva|gazprom|psbank|otkritie|pochta|rshb|uralsib|" +
-            "rosbank|akbars|mkb|yoomoney|qiwi|wallet|\\.pay|pay\\.|mirpay|spay|fintech|" +
-            "kaspi|halyk|revolut|paypal|gopay|paytm|phonepe|gcash|belkart|priorbank|mtbank|belinvest|belarus",
+        "bank|banking|wallet|\\.pay|pay\\.|fintech|" +
+            "jazzcash|easypaisa|sadapay|nayapay|meezan|hbl|ubldigital|ublbank|mcb|alfalah|askari|faysal|" +
+            "allied|myabl|bankislami|habibmetro|jsbank|upaisa|zindigi|raast|paypak",
         RegexOption.IGNORE_CASE,
     )
 
-    /** Отправитель СМС — банк: короткий номер (900) или название. */
+    /** Отправитель СМС — банк: короткий номер (8300) или название. */
     private val bankSender = Regex(
-        "^\\d{3,6}$|bank|банк|sber|сбер|tinkoff|т-банк|t-bank|vtb|втб|alfa|альфа|raiff|райф|gazprom|газпром|sovcom|совком|" +
-            "pochta|почта|otkritie|открытие|mts|мтс|ozon|озон|psb|псб|rshb|россельхоз|uralsib|уралсиб|rosbank|росбанк|halva|халва|" +
-            "yoomoney|юmoney",
+        "^\\d{3,6}$|bank|jazzcash|easypaisa|sadapay|nayapay|meezan|hbl|ubl|mcb|alfalah|askari|faysal|" +
+            "allied|myabl|bankislami|habib|js ?bank|zindigi|upaisa|raast",
         RegexOption.IGNORE_CASE,
     )
 
@@ -103,8 +108,17 @@ object PayMonitor {
     private var nfcApps: Set<String> = emptySet()
     private var nfcCheckedAt = 0L
 
-    /** Умеет ли приложение платить телефоном: Mir Pay, T-Pay, SberPay, Яндекс Пэй и любые другие. */
-    fun isPayApp(context: Context, pkg: String): Boolean = pkg in known || pkg in nfcApps(context)
+    /** Умеет ли приложение платить телефоном: JazzCash, Easypaisa, SadaPay, NayaPay, банки и любые другие. */
+    fun isPayApp(context: Context, pkg: String): Boolean =
+        pkg !in notPayApps && (pkg in known || pkg in nfcApps(context))
+
+    /**
+     * Подсказка при открытии — только кошелькам и тем службам эмуляции карты, что похожи на банк
+     * или кошелёк: одна лишь служба HCE внутри игры — ещё не оплата, а JazzCash и Easypaisa платят
+     * по QR, им «К терминалу» при открытии не нужна.
+     */
+    internal fun hintOnOpen(pkg: String, hce: Set<String>): Boolean =
+        pkg !in notPayApps && (pkg in wallets || (pkg in hce && (pkg in known || bankish.containsMatchIn(pkg))))
 
     /** Список платёжных приложений меняется редко — спрашиваем систему раз в десять минут. */
     private fun nfcApps(context: Context): Set<String> {
@@ -155,7 +169,7 @@ object PayMonitor {
 
     /** Открыли приложение оплаты. С «Подсказкой при открытии» — сразу, как раньше; без неё ждём экран оплаты. */
     fun onAppOpened(context: Context, pkg: String) {
-        if (SettingsRepo.current.payHintOnOpen && isPayApp(context, pkg)) onPayScreen(context, pkg, confirmed = false)
+        if (SettingsRepo.current.payHintOnOpen && hintOnOpen(pkg, nfcApps(context))) onPayScreen(context, pkg, confirmed = false)
     }
 
     /** Открыто другое приложение — ушли, так и не заплатив: подсказка больше не нужна. */
@@ -175,7 +189,7 @@ object PayMonitor {
     }
 
     private val success = Regex(
-        "покупк|оплат|списан|списал|paid|payment|purchase|charged|spent|" +
+        "покупк|оплат|списан|списал|paid|payment|purchase|charged|spent|debited|successful|" +
             "pembayaran|transaksi|pago|compra|pagamento|zahlung|achat|paiement|ödeme|satın",
         RegexOption.IGNORE_CASE,
     )
@@ -186,7 +200,7 @@ object PayMonitor {
     private val skip = Regex(
         "пополн|зачисл|поступил|входящ|получен|вам перев|кэшбэк|кешбэк|cashback|возврат|refund|отклон|отказ|declined|не удал|ошибк|" +
             "не прошл|не выполн|недостаточно|не хватает|не оплач|к оплате|на оплату|оплатит|заплатит|" +
-            "напомина|будет списан|спишем|спишется|предстоящ|ожидает|обработке|pending|scheduled|due|remind|failed|unsuccessful|insufficient|request|received",
+            "напомина|будет списан|спишем|спишется|предстоящ|ожидает|обработке|pending|scheduled|due|remind|failed|unsuccessful|insufficient|request|received|credited|deposited",
         RegexOption.IGNORE_CASE,
     )
 
@@ -251,7 +265,7 @@ object PayMonitor {
             PayDebug.add(tr("Без суммы — не оплата", "No amount — not a payment"), pkg, all)
             return false
         }
-        // Кошельки (Google Кошелёк, Samsung Wallet, Mir Pay) пишут только магазин и сумму с картой, без слова «оплата»;
+        // Кошельки (Google Кошелёк, Samsung Wallet) пишут только магазин и сумму с картой, без слова «оплата»;
         // сумма сразу после экрана оплаты телефоном — от того же приложения, платёжного или СМС банка — та самая оплата
         val now = SystemClock.elapsedRealtime()
         val recent = PaymentRules.followsReady(sbn.postTime, readyWallAt, now, readyShownAt, PAY_WINDOW_MS) &&

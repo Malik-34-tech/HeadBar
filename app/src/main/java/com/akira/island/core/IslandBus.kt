@@ -62,6 +62,8 @@ object IslandBus {
     /** Человек читает или отвечает — уведомление не убирается по таймеру */
     val noticeHold = MutableStateFlow(false)
     val battery = MutableStateFlow(BatteryInfo())
+    /** Анимация зарядки на весь экран сейчас видна (подключили зарядное устройство или предпросмотр в настройках) */
+    val chargingAnim = MutableStateFlow(false)
     /** Режим звука (AudioManager.RINGER_MODE_*) и «Не беспокоить» — для кнопок раскрытого острова */
     val ringer = MutableStateFlow(2)
     val dnd = MutableStateFlow(false)
