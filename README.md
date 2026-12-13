@@ -2,7 +2,7 @@
 
 **A beautiful island around your camera — notifications, music, calls, timers and more, on any Android phone.**
 
-[![Version 1.7.2](https://img.shields.io/badge/version-1.7.2-C6C3F7?style=for-the-badge&labelColor=1C1B22)](https://github.com/Malik-34-tech/OrbitBar/releases)
+[![Version 1.8.1](https://img.shields.io/badge/version-1.8.1-C6C3F7?style=for-the-badge&labelColor=1C1B22)](https://github.com/Malik-34-tech/OrbitBar/releases)
 ![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
@@ -16,12 +16,27 @@
 
 ## What's new in OrbitBar
 
-- **Two activities at once** — a new "Show 2 activities at once" option (Features). The main pill stays over the camera, and the second activity gets its own bubble beside it. A third activity waits in line and steps up when a slot frees.
-- **ORBIT animation** — OrbitBar's own spring island animation: a smooth expand and a gentle pop. It is now the default look for fresh installs.
-- **New name and icon** — OrbitBar, with a fresh orbit-ring icon.
-- **Light and fast** — still about 2.9 MB. No ads, no tracking.
+### New in 1.8.1
+
+- **One capsule per line** — every option is a full-width glass capsule, all the same size, for an even and professional layout.
+- **Cleaner Main screen** — Main keeps only Preview, Island active and Access. Stay running, Banking apps and Test drive moved to Tools; Charging show and Payments live only in Tools → Events.
+- **50 charging animations** — 30 new anime/cartoon styles (Cat, Rocket, Planet, Ghost, Slime, Sakura, Rainbow, Hearts, Moon, Storm, plus 20 chibi characters: Ninja, Samurai, Witch, Mage, Knight, Pirate, Astronaut, Robot, Chef, Vampire, Hero, Princess, Fairy, Elf, Dragon, Unicorn, Panda, Kitsune, Bunny, Frog). All drawn in code, so they stay sharp on any screen and the app stays light.
+- **Fast vs slow charging** — the animation speed changes with charging power, and the label shows "Fast charging / Charging / Slow charging" with watts.
+- **Weather** defaults to Rahim Yar Khan; the city can be changed anytime in Tools → Extra controls.
+
+### New in 1.8.0
+
+- **Brand-new liquid glass design** — gradient background with soft glows, glass capsules everywhere, and a floating glass capsule menu (Main / Tools / Style / Info) with renamed options and new icons.
+- **Charging animations** — plug in the charger and a full-screen animation shows, with a preview gallery in Tools → Events → Charging animation; style, color, duration and percentage are customizable, tap to dismiss.
+- **Separate download/upload pills** — every download and upload gets its own pill in the island with its own progress, including apps like MovieBox that draw their own notification without a standard progress bar.
+- **Hotspot and VPN cards on by default** — the hotspot card stays visible while the hotspot is on, and a banner shows when a VPN connects or disconnects.
+- **Pakistan payments** — JazzCash, Easypaisa, SadaPay, NayaPay, Meezan, HBL, UBL, MCB, Bank Alfalah and Allied Bank are recognised, amounts in PKR/Rs are understood, and Pakistani bank SMS counts towards "Paid". Google Wallet and Samsung Wallet stay.
+
+- **Two activities at once** — a "Show 2 activities at once" option. The main pill stays over the camera, and the second activity gets its own bubble beside it. A third activity waits in line and steps up when a slot frees.
+- **ORBIT animation** — OrbitBar's own spring island animation: a smooth expand and a gentle pop. It is the default look for fresh installs.
+- **Light and fast** — still about 3.1 MB. No ads, no tracking.
 - **GitHub Actions builds** — every push builds a debug APK automatically. You can download it from the Actions tab (`OrbitBar-debug-apk`).
-- **Contact the developer** — my email and GitHub are in the app, in the About section.
+- **Contact the developer** — my email and GitHub are in the app, in the Info section.
 
 ### New in 1.7.0
 
@@ -81,15 +96,15 @@ Short notices in the capsule, each can be turned on separately:
 ## Get started
 
 1. Download **`OrbitBar.apk`** from the [latest release](https://github.com/Malik-34-tech/OrbitBar/releases) and install it.
-2. Open the app — on Home tap **"Open accessibility"** and turn on "OrbitBar".
+2. Open the app — on Main tap **"Open accessibility"** and turn on "OrbitBar".
    > On Android 13+ you will see "Restricted setting": close the window, open **App info → ⋮ → Allow restricted settings** and repeat step 2. The "⋮" menu item only appears after the first try.
-3. Home → **Permissions**: turn on **Notification access** — without it there is no music, downloads or Clock timers.
+3. Main → **Access**: turn on **Notification access** — without it there is no music, downloads or Clock timers.
 4. In the same place tap **Calls** and allow phone, call log and contacts access — then the island shows an incoming call from any dialer.
 5. On Android 12+ allow **Bluetooth** to see headphone names.
-6. **Appearance → Position and size** — the island turns red: move it until the red sits exactly over the camera, and pick the width and height. For a teardrop camera, turn on **"As cutout"**.
+6. **Style → Position and size** — the island turns red: move it until the red sits exactly over the camera, and pick the width and height. For a teardrop camera, turn on **"As cutout"**.
 
 > [!TIP]
-> If the island disappears (Xiaomi and HyperOS, Oppo, realme, Samsung, Infinix…): **Permissions → Keep the island alive** — unrestricted battery, autostart, and pin it in recents.
+> If the island disappears (Xiaomi and HyperOS, Oppo, realme, Samsung, Infinix…): **Access → Keep the island alive** — unrestricted battery, autostart, and pin it in recents.
 
 ### If it doesn't install
 
@@ -119,24 +134,26 @@ New versions install over old ones, and settings are kept (from 1.6.0 and older 
 
 ## Settings
 
-Four tabs:
+Four tabs, in a floating glass capsule menu:
 
-- **Home** — a live preview, whether the island is on, **permissions** and **"Check"**: every island example on one screen.
-- **Features** — what the island shows and how it behaves:
-  - **Dynamic cards**, **notifications** and **events** — each can be turned off; notifications have reply buttons, line count and button colors: lilac, system, from the avatar, or your own.
+- **Main** — a live preview, **Island active** (whether the island is on) and **Access** (permissions).
+- **Tools** — what the island shows and how it behaves:
+  - **Events** — dynamic cards, notifications and quick events; each can be turned off. Charging show, Payments and the charging-animation gallery live here.
+  - **Connections** — Wi-Fi, Bluetooth, USB, airplane mode, DND, charging, Hotspot and VPN cards.
+  - **App** — Stay running, Banking apps and Test drive.
   - **Show 2 activities at once** — the second activity gets its own bubble beside the island.
   - **Lyrics** — in the expanded player.
   - **Gestures and behavior** — when to show and collapse the island, the second-activity bubble, vibration, turning the screen on for calls.
   - **System banners** — quick shortcuts to Android settings where you turn off the dialer, Clock and battery pop-up banners, so only the island shows these events.
-  - **Language** — English, right away for the app and the island ("General → Language").
-- **Appearance** — how the island looks:
+  - **Language** — English, right away for the app and the island.
+- **Style** — how the island looks:
   - **Position and size** — horizontal shift, top offset, width, height and "As cutout"; the capsule changes on screen at once.
   - **Size with activity** — how much thicker and wider the capsule with an activity is than the calm one, with a live preview.
   - **Capsule color** — color, outline (color, thickness, color from the cover) and shadow.
-  - **Liquid Glass** *(experimental)* — a glass island and cards, glass density.
+  - **Liquid Glass** — glass island and cards, glass density.
   - **Island expand** — the style ("Orbit", "Fruit-like" with a jelly effect, "Spring", "Smooth", "No animation"), duration, springiness, "Reduce effects".
   - **Effects** — blur, live equalizer, jiggle, payment waves, cover glow and battery saving.
-- **About** — version and updates (auto-check every 3 hours, "Check now", "What's new"), guide, navigation diagnostics and "GitHub page" — a link here.
+- **Info** — version and updates (auto-check every 3 hours, "Check now", "What's new"), guide, navigation diagnostics and "GitHub page" — a link here.
 
 ## For developers
 
@@ -152,7 +169,7 @@ Kotlin, Jetpack Compose, Material 3. You need JDK 17 and Android SDK 35.
 ./gradlew assembleRelease   # app-release-unsigned.apk — CI adds the release signature
 ```
 
-Every push builds an APK in [GitHub Actions](https://github.com/Malik-34-tech/OrbitBar/actions) — the `debug-apk` job uploads `OrbitBar-debug-apk` for 7 days. To ship a new version, raise `versionName` and `versionCode` in `app/build.gradle.kts` and the version badge at the top of both READMEs, and add a `## [x.y.z]` section in [CHANGELOG.en.md](CHANGELOG.en.md) — after a push to the main branch a release with the APK is created by itself. A `v*` tag works too.
+Every push builds an APK in [GitHub Actions](https://github.com/Malik-34-tech/OrbitBar/actions) — the `debug-apk` job uploads `OrbitBar-debug-apk` for 7 days. To ship a new version, raise `versionName` and `versionCode` in `app/build.gradle.kts` and the version badge at the top of the README, and add a `## [x.y.z]` section in [CHANGELOG.en.md](CHANGELOG.en.md) — after a push to the main branch a release with the APK is created by itself. A `v*` tag works too.
 
 | File | What it does |
 | --- | --- |

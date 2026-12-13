@@ -1,6 +1,5 @@
 # What's new
 
-[🇷🇺 Русская версия](CHANGELOG.md)
 
 Versioning: the second number (1.5, 1.6…) means new and changed features, the third (1.5.1…) means optimization and small fixes.
 
