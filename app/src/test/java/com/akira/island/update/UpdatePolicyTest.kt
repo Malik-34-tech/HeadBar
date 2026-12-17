@@ -4,17 +4,17 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class UpdatePolicyTest {
-    // The self-updater is configured for Malik-34-tech/OrbitBar, so only
+    // The self-updater is configured for Malik-34-tech/HeadBar, so only
     // release assets from that repository are accepted — never a foreign APK.
     @Test fun releaseIgnoresForeignAndDebugAssetsAndKeepsTheRealApk() {
         val result = UpdateChecker.parseRelease("""{
             "tag_name":"v1.8.0","body":"New version","assets":[
-                {"name":"OrbitBar.apk","browser_download_url":"https://evil.test/app.apk","size":100},
-                {"name":"app-debug.apk","browser_download_url":"https://github.com/Malik-34-tech/OrbitBar/releases/download/v1.8.0/app-debug.apk","size":100},
-                {"name":"OrbitBar.apk","browser_download_url":"https://github.com/Malik-34-tech/OrbitBar/releases/download/v1.8.0/OrbitBar.apk","size":100}
+                {"name":"HeadBar.apk","browser_download_url":"https://evil.test/app.apk","size":100},
+                {"name":"app-debug.apk","browser_download_url":"https://github.com/Malik-34-tech/HeadBar/releases/download/v1.8.0/app-debug.apk","size":100},
+                {"name":"HeadBar.apk","browser_download_url":"https://github.com/Malik-34-tech/HeadBar/releases/download/v1.8.0/HeadBar.apk","size":100}
             ]}""")!!
         assertEquals("1.8.0", result.version)
-        assertTrue(result.apkUrl!!.endsWith("/v1.8.0/OrbitBar.apk"))
+        assertTrue(result.apkUrl!!.endsWith("/v1.8.0/HeadBar.apk"))
         assertEquals(100L, result.sizeBytes)
     }
 
@@ -29,7 +29,7 @@ class UpdatePolicyTest {
 
     @Test fun oversizedReleaseCanBeShownButItsApkCannotBeDownloaded() {
         val result = UpdateChecker.parseRelease("""{"tag_name":"v1.8.0","assets":[
-            {"name":"app.apk","browser_download_url":"https://github.com/Malik-34-tech/OrbitBar/releases/download/v1.8.0/app.apk","size":999999999999}
+            {"name":"app.apk","browser_download_url":"https://github.com/Malik-34-tech/HeadBar/releases/download/v1.8.0/app.apk","size":999999999999}
         ]}""")!!
         assertNull(result.apkUrl)
     }

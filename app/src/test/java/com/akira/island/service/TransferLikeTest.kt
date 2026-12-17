@@ -2,6 +2,7 @@ package com.akira.island.service
 
 import org.junit.Assert.*
 import org.junit.Test
+import com.akira.island.core.TransferDirection
 
 class TransferLikeTest {
     @Test fun ongoingProgressCategoryCountsEvenWithoutExtras() {
@@ -52,5 +53,31 @@ class TransferLikeTest {
         assertNull(parseSizeFraction("500MB/400MB"))
         assertNull(parseSizeFraction("1MB/2MB and 3MB/4MB"))
         assertNull(parseSizeFraction("0MB/0MB"))
+    }
+
+    @Test fun sendingAndUploadingShowUploadDirection() {
+        // WhatsApp video send (Malik screenshot): must be an up arrow, not download.
+        assertEquals(TransferDirection.UPLOAD, transferDirection("WhatsApp", "Sending 1 video"))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("Sending…", ""))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("Facebook", "Uploading video"))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("TikTok", "Posting your video"))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("Instagram", "Publishing…"))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("WhatsApp", "", "media_upload"))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("Отправка видео", ""))
+    }
+
+    @Test fun downloadingAndReceivingShowDownloadDirection() {
+        assertEquals(TransferDirection.DOWNLOAD, transferDirection("MovieBox", "Downloading movie"))
+        assertEquals(TransferDirection.DOWNLOAD, transferDirection("WhatsApp", "Receiving media"))
+        assertEquals(TransferDirection.DOWNLOAD, transferDirection("Chrome", "Download in progress"))
+        assertEquals(TransferDirection.DOWNLOAD, transferDirection("Скачивание фильма", ""))
+        assertEquals(TransferDirection.DOWNLOAD, transferDirection("App", "", "download_progress"))
+    }
+
+    @Test fun ambiguousTransferStaysUnknownAndEarliestKeywordWins() {
+        assertEquals(TransferDirection.UNKNOWN, transferDirection("MovieBox", "360P Movie 1.5MB/400.5MB"))
+        assertEquals(TransferDirection.UNKNOWN, transferDirection("CapCut", "Exporting…"))
+        assertEquals(TransferDirection.DOWNLOAD, transferDirection("App", "Downloading, then uploading"))
+        assertEquals(TransferDirection.UPLOAD, transferDirection("App", "Uploading, then downloading"))
     }
 }

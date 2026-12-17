@@ -1145,7 +1145,8 @@ private fun BubbleContent(act: Act, s: IslandSettings) {
                 if (act.c.recording) Tints.Red else Tints.Orange)
             is Act.ProgressA -> {
                 ProgressRing(act.p.fraction, Tints.Blue, Modifier.size(inner), stroke = 2.5.dp)
-                Icon(Ios.download, null, tint = Tints.Blue, modifier = Modifier.size(inner * 0.5f))
+                Icon(if (act.p.direction == com.akira.island.core.TransferDirection.UPLOAD) Ios.arrowUp else Ios.download,
+                    null, tint = Tints.Blue, modifier = Modifier.size(inner * 0.5f))
             }
             is Act.CallA -> Icon(Ios.call, null, tint = Tints.Green, modifier = Modifier.size(inner * 0.7f))
             is Act.LiveA -> LiveGlyph(act.l, inner, liveTint(act.l.kind))

@@ -59,6 +59,9 @@ data class Lyrics(val key: String, val lines: List<LyricLine>, val synced: Boole
     }
 }
 
+/** Direction of a transfer pill: sending/uploading must not look like downloading. */
+enum class TransferDirection { DOWNLOAD, UPLOAD, UNKNOWN }
+
 data class ProgressInfo(
     val key: String,
     val pkg: String,
@@ -69,6 +72,7 @@ data class ProgressInfo(
     val indeterminate: Boolean,
     val postTime: Long,
     val transferDetails: TransferDetails? = null,
+    val direction: TransferDirection = TransferDirection.UNKNOWN,
 ) {
     val fraction: Float get() = if (max > 0) (progress.toFloat() / max).coerceIn(0f, 1f) else 0f
 }

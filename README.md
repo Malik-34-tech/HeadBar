@@ -10,7 +10,7 @@
 
 ### [⬇️ Download the latest version](https://github.com/Malik-34-tech/HeadBar/releases)
 
-[What's new](#whats-new-in-orbitbar) · [What it does](#what-it-does) · [Get started](#get-started) · [Gestures](#gestures) · [Settings](#settings) · [For developers](#for-developers) · [Contact](#contact-the-developer)
+[What's new](#whats-new-in-head-bar) · [What it does](#what-it-does) · [Get started](#get-started) · [Gestures](#gestures) · [Settings](#settings) · [For developers](#for-developers) · [Contact](#contact-the-developer)
 
 ---
 

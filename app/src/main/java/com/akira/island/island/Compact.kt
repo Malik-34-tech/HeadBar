@@ -291,14 +291,19 @@ private fun CompactContentBody(act: Act, s: IslandSettings, wideWidth: Dp) {
         )
 
         is Act.ProgressA -> CompactRow(h, gap, side,
-            left = { AppIcon(act.p.icon, h * 0.56f, Ios.download, Tints.Blue) },
+            left = { AppIcon(act.p.icon, h * 0.56f,
+                if (act.p.direction == com.akira.island.core.TransferDirection.UPLOAD) Ios.arrowUp else Ios.download, Tints.Blue) },
             right = {
+                val arrow = if (act.p.direction == com.akira.island.core.TransferDirection.UPLOAD) Ios.arrowUp else Ios.download
                 if (act.p.indeterminate) {
-                    Icon(Ios.download, null, tint = Tints.Blue, modifier = Modifier.size(icon))
+                    Icon(arrow, null, tint = Tints.Blue, modifier = Modifier.size(icon))
                 } else {
                     // Кольцо доезжает до нового процента, а не прыгает
                     val fraction by animateFloatAsState(act.p.fraction, tween(450, easing = FastOutSlowInEasing), label = "progress")
-                    ProgressRing(fraction, Tints.Blue, Modifier.size(h * 0.52f), stroke = 3.dp)
+                    Box(contentAlignment = Alignment.Center) {
+                        ProgressRing(fraction, Tints.Blue, Modifier.size(h * 0.52f), stroke = 3.dp)
+                        Icon(arrow, null, tint = Tints.Blue, modifier = Modifier.size(h * 0.26f))
+                    }
                 }
             },
         )

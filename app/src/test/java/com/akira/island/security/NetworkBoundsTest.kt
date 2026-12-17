@@ -28,7 +28,7 @@ class NetworkBoundsTest {
             assertFalse(url, sameHttpsOrigin(original, url))
     }
     @Test fun updaterOnlyAcceptsAssetsFromTheActualRepository() {
-        val path = "https://github.com/Malik-34-tech/OrbitBar/releases/download/v1.7.0/OrbitBar.apk"
+        val path = "https://github.com/Malik-34-tech/HeadBar/releases/download/v1.7.0/HeadBar.apk"
         assertTrue(UpdateDownloadPolicy.isReleaseAssetUrl(path))
         // Only the configured self-update repository is accepted.
         assertTrue(UpdateDownloadPolicy.isDownloadHop("https://release-assets.githubusercontent.com/a.apk?signature=test"))
@@ -38,7 +38,7 @@ class NetworkBoundsTest {
             path.replace("github.com", "github.com.evil.test"),
             path + "?redirect=elsewhere",
             path.replace("v1.7.0", "%2e%2e"),
-            path.replace("OrbitBar", "Other-App"),
+            path.replace("HeadBar", "Other-App"),
             path.replace("/releases/download/", "/releases/tag/"),
         ))
             assertFalse(url, UpdateDownloadPolicy.isReleaseAssetUrl(url))

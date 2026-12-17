@@ -19,6 +19,7 @@ import com.akira.island.core.ChronoInfo
 import com.akira.island.core.IslandBus
 import com.akira.island.core.LiveKind
 import com.akira.island.core.ProgressInfo
+import com.akira.island.core.TransferDirection
 import com.akira.island.data.SettingsRepo
 
 /**
@@ -182,7 +183,8 @@ object NotificationParser {
                     if (sizeFraction != null) 1000 else max,
                     // A fraction parsed from the text is real progress: show it, not a spinner.
                     sizeFraction == null && (indeterminate || transferLike),
-                    sbn.postTime, TransferDetailsParser.parse(detailText)))
+                    sbn.postTime, TransferDetailsParser.parse(detailText),
+                    transferDirection(title, detailText, n.channelId)))
             } else {
                 remove(sbn.key)
             }
@@ -463,8 +465,42 @@ internal fun isCustomServiceTransfer(
     return pkg != "android" && !pkg.startsWith("com.android.") && !pkg.startsWith("com.google.android.systemui")
 }
 
+private val UploadWords = listOf(
+    "upload", "sending", "posting", "publishing", "outgoing",
+    "отправка", "отправляется", "отправляю",
+    "subiendo", "enviando", "téléversement", "envoi en cours",
+    "hochladen", "wird gesendet", "invio in corso", "caricamento",
+    "mengunggah", "mengirim", "gönderiliyor", "yukleniyor", "yükleniyor",
+    "اپ لوڈ", "بھیجا جا رہا",
+)
+private val DownloadWords = listOf(
+    "download", "receiving", "incoming",
+    "скачивание", "скачивается", "получение", "получается",
+    "descargando", "descarga", "téléchargement", "herunterladen", "wird empfangen",
+    "scaricamento", "ricezione", "mengunduh", "menerima", "indiriliyor",
+    "ڈاؤن لوڈ", "موصول",
+)
+
+/**
+ * Which way a transfer goes, from the words the app itself puts in the notification
+ * (title/text/channel id: WhatsApp "Sending…", Facebook/TikTok "Uploading…/Posting…",
+ * MovieBox "Downloading…"). Earliest keyword wins when both appear. No keyword means
+ * UNKNOWN: the pill keeps the old download arrow rather than guessing from the app,
+ * because the same apps also download media.
+ */
+internal fun transferDirection(title: String, text: String, channelId: String? = null): TransferDirection {
+    val haystack = (title + " " + text + " " + channelId.orEmpty().replace('_', ' ').replace('-', ' ')).lowercase()
+    val up = UploadWords.mapNotNull { w -> haystack.indexOf(w).takeIf { it >= 0 } }.minOrNull()
+    val down = DownloadWords.mapNotNull { w -> haystack.indexOf(w).takeIf { it >= 0 } }.minOrNull()
+    return when {
+        up != null && (down == null || up < down) -> TransferDirection.UPLOAD
+        down != null -> TransferDirection.DOWNLOAD
+        else -> TransferDirection.UNKNOWN
+    }
+}
+
 private val TransferWords = listOf(
-    "download", "upload", "sending", "receiving",
+    "download", "upload", "sending", "receiving", "posting", "publishing",
     "загрузка", "скачивание", "отправка", "получение",
 )
 

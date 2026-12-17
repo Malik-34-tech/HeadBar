@@ -775,10 +775,14 @@ private fun ProgressExpanded(p: ProgressInfo, s: IslandSettings) {
     val context = LocalContext.current
     Column(Modifier.clickable { Controls.openApp(context, p.pkg) }) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppIcon(p.icon, 44.dp, Ios.download, Tints.Blue)
+            AppIcon(p.icon, 44.dp,
+                if (p.direction == com.akira.island.core.TransferDirection.UPLOAD) Ios.arrowUp else Ios.download, Tints.Blue)
             Spacer(Modifier.width(14.dp))
             Text(p.title, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold.island, maxLines = 2,
                 overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
+            Icon(if (p.direction == com.akira.island.core.TransferDirection.UPLOAD) Ios.arrowUp else Ios.download,
+                null, tint = Tints.Blue, modifier = Modifier.size(20.dp))
             if (!p.indeterminate) {
                 Spacer(Modifier.width(8.dp))
                 Text("${(p.fraction * 100).toInt()}%", color = Tints.Blue, fontSize = 18.sp, style = Digits)
