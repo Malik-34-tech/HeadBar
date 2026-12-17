@@ -28,7 +28,7 @@ enum class ExpandStyle(private val ru: String, private val en: String) {
     SPRING("Пружина", "Spring"),
     SMOOTH("Плавно", "Smooth"),
     INSTANT("Без анимации", "No animation"),
-    /** Движение острова OrbitBar: пружина раскрытия 0.74/380, появление 0.6/280, смена содержимого 190 мс */
+    /** Движение острова Head Bar: пружина раскрытия 0.74/380, появление 0.6/280, смена содержимого 190 мс */
     ORBIT("Орбита", "Orbit"),
     ;
 
@@ -423,7 +423,7 @@ data class IslandSettings(
     /** Сколько строк текста видно в карточке уведомления */
     val msgLines: Int = 3,
     /** Уведомления приложения, которое сейчас открыто, тоже приходят в остров */
-    val msgInApp: Boolean = false,
+    val msgInApp: Boolean = true,
     /** Мессенджеры, чьи сообщения уже были в острове, и канал их уведомлений — для «Системных плашек» */
     val msgChannels: Map<String, String> = emptyMap(),
     /** Подсказку «Уведомления приходят дважды?» на главной убрали */
@@ -466,7 +466,7 @@ data class IslandSettings(
      */
     val historyMinutes: Int = 0,
     /** Показывать и тихие уведомления — те, что система не показывает всплывающими (как у Snapchat и многих приложений) */
-    val msgQuiet: Boolean = false,
+    val msgQuiet: Boolean = true,
     /** Свои правила приложений: всегда показывать или никогда */
     val msgAppRules: Map<String, AppRule> = emptyMap(),
     /** Остров на экране блокировки */
@@ -493,7 +493,7 @@ data class IslandSettings(
     val evHotspot: Boolean = true,
     val evDebugging: Boolean = false,
     /** Анимация зарядки на весь экран при подключении зарядного устройства */
-    val chargingAnimEnabled: Boolean = true,
+    val chargingAnimEnabled: Boolean = false,
     val chargingAnimStyle: ChargingAnimStyle = ChargingAnimStyle.RING,
     val chargingAnimColor: Long = 0xFF30D158,
     /** Сколько секунд видна анимация зарядки, если её не закрыли касанием */
@@ -586,6 +586,8 @@ object SettingsRepo {
         }
         // 1.1 и раньше: размеры по умолчанию были меньше, чем у iPhone — переносим, если их не трогали
         val cur = _state.value
+        // Charging animation is a separate app now: never show it from Head Bar.
+        if (cur.chargingAnimEnabled) update { copy(chargingAnimEnabled = false) }
         // 1.4: автоподгонка могла выставить странный вырез камеры — возвращаем по умолчанию
         if (cur.layoutVersion in 2..2) update { copy(cameraGap = IslandSettings().cameraGap, layoutVersion = 3) }
         if (cur.layoutVersion < 2) {

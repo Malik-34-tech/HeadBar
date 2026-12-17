@@ -1,20 +1,20 @@
-# OrbitBar
+# Head Bar
 
 **A beautiful island around your camera — notifications, music, calls, timers and more, on any Android phone.**
 
-[![Version 1.8.1](https://img.shields.io/badge/version-1.8.1-C6C3F7?style=for-the-badge&labelColor=1C1B22)](https://github.com/Malik-34-tech/OrbitBar/releases)
+[![Version 1.8.2](https://img.shields.io/badge/version-1.8.2-C6C3F7?style=for-the-badge&labelColor=1C1B22)](https://github.com/Malik-34-tech/HeadBar/releases)
 ![Android 8+](https://img.shields.io/badge/Android-8.0%2B-3DDC84?style=flat-square&logo=android&logoColor=white)
 ![Kotlin](https://img.shields.io/badge/Kotlin-2.1-7F52FF?style=flat-square&logo=kotlin&logoColor=white)
 ![Jetpack Compose](https://img.shields.io/badge/Jetpack%20Compose-Material%203-4285F4?style=flat-square&logo=jetpackcompose&logoColor=white)
 ![No ads](https://img.shields.io/badge/ads-0-black?style=flat-square)
 
-### [⬇️ Download the latest version](https://github.com/Malik-34-tech/OrbitBar/releases)
+### [⬇️ Download the latest version](https://github.com/Malik-34-tech/HeadBar/releases)
 
 [What's new](#whats-new-in-orbitbar) · [What it does](#what-it-does) · [Get started](#get-started) · [Gestures](#gestures) · [Settings](#settings) · [For developers](#for-developers) · [Contact](#contact-the-developer)
 
 ---
 
-## What's new in OrbitBar
+## What's new in Head Bar
 
 ### New in 1.8.1
 
@@ -33,9 +33,9 @@
 - **Pakistan payments** — JazzCash, Easypaisa, SadaPay, NayaPay, Meezan, HBL, UBL, MCB, Bank Alfalah and Allied Bank are recognised, amounts in PKR/Rs are understood, and Pakistani bank SMS counts towards "Paid". Google Wallet and Samsung Wallet stay.
 
 - **Two activities at once** — a "Show 2 activities at once" option. The main pill stays over the camera, and the second activity gets its own bubble beside it. A third activity waits in line and steps up when a slot frees.
-- **ORBIT animation** — OrbitBar's own spring island animation: a smooth expand and a gentle pop. It is the default look for fresh installs.
+- **ORBIT animation** — Head Bar's own spring island animation: a smooth expand and a gentle pop. It is the default look for fresh installs.
 - **Light and fast** — still about 3.1 MB. No ads, no tracking.
-- **GitHub Actions builds** — every push builds a debug APK automatically. You can download it from the Actions tab (`OrbitBar-debug-apk`).
+- **GitHub Actions builds** — every push builds a debug APK automatically. You can download it from the Actions tab (`HeadBar-debug-apk`).
 - **Contact the developer** — my email and GitHub are in the app, in the Info section.
 
 ### New in 1.7.0
@@ -95,8 +95,8 @@ Short notices in the capsule, each can be turned on separately:
 
 ## Get started
 
-1. Download **`OrbitBar.apk`** from the [latest release](https://github.com/Malik-34-tech/OrbitBar/releases) and install it.
-2. Open the app — on Main tap **"Open accessibility"** and turn on "OrbitBar".
+1. Download **`HeadBar.apk`** from the [latest release](https://github.com/Malik-34-tech/HeadBar/releases) and install it.
+2. Open the app — on Main tap **"Open accessibility"** and turn on "Head Bar".
    > On Android 13+ you will see "Restricted setting": close the window, open **App info → ⋮ → Allow restricted settings** and repeat step 2. The "⋮" menu item only appears after the first try.
 3. Main → **Access**: turn on **Notification access** — without it there is no music, downloads or Clock timers.
 4. In the same place tap **Calls** and allow phone, call log and contacts access — then the island shows an incoming call from any dialer.
@@ -111,7 +111,7 @@ Short notices in the capsule, each can be turned on separately:
 | What the phone says | What to do |
 | --- | --- |
 | **"App blocked to protect your device"** / "Potentially harmful app" (Play Protect) | This is how Google greets any app from outside the Play Store that asks for accessibility. The code is open — you can check it. Play Store → profile icon → **Play Protect** → ⚙️ → turn off "Scan apps" for a moment, install the island, and turn it back on |
-| **"There was a problem parsing the package"** | The file did not download fully, or it was opened with the wrong app. Download `OrbitBar.apk` from the release page in **Chrome** and open it from Chrome's downloads or from Google **Files**, not from TikTok, Telegram or video downloaders |
+| **"There was a problem parsing the package"** | The file did not download fully, or it was opened with the wrong app. Download `HeadBar.apk` from the release page in **Chrome** and open it from Chrome's downloads or from Google **Files**, not from TikTok, Telegram or video downloaders |
 | **"App not installed"** over an old version | From 1.6.0 and older — uninstall the old version once: 1.6.1+ has a new signing key |
 | **"Restricted setting"** / "Access denied" when turning the service on | See step 2: **App info → ⋮ → Allow restricted settings** |
 | **Installed, but no island** (Xiaomi, MIUI, HyperOS) | Turn the service on in Accessibility (step 2). Then **App info → Autostart** — on; **Activity control** ("Battery saver") → **No restrictions**; **Other permissions → "Show pop-up windows while running in the background"** — allow. And pin the island in recents: pull its card down |
@@ -119,7 +119,7 @@ Short notices in the capsule, each can be turned on separately:
 New versions install over old ones, and settings are kept (from 1.6.0 and older — reinstall once, see above).
 
 > [!TIP]
-> You can update right in the island, or through [Obtainium](https://github.com/ImranR98/Obtainium): add the link `https://github.com/Malik-34-tech/OrbitBar` — the APK in releases is always called `OrbitBar.apk`.
+> You can update right in the island, or through [Obtainium](https://github.com/ImranR98/Obtainium): add the link `https://github.com/Malik-34-tech/HeadBar` — the APK in releases is always called `HeadBar.apk`.
 
 ## Gestures
 
@@ -165,11 +165,11 @@ Four tabs, in a floating glass capsule menu:
 Kotlin, Jetpack Compose, Material 3. You need JDK 17 and Android SDK 35.
 
 ```bash
-./gradlew assembleDebug     # app/build/outputs/apk/debug/OrbitBar-debug.apk — for your own phone
+./gradlew assembleDebug     # app/build/outputs/apk/debug/HeadBar-debug.apk — for your own phone
 ./gradlew assembleRelease   # app-release-unsigned.apk — CI adds the release signature
 ```
 
-Every push builds an APK in [GitHub Actions](https://github.com/Malik-34-tech/OrbitBar/actions) — the `debug-apk` job uploads `OrbitBar-debug-apk` for 7 days. To ship a new version, raise `versionName` and `versionCode` in `app/build.gradle.kts` and the version badge at the top of the README, and add a `## [x.y.z]` section in [CHANGELOG.en.md](CHANGELOG.en.md) — after a push to the main branch a release with the APK is created by itself. A `v*` tag works too.
+Every push builds an APK in [GitHub Actions](https://github.com/Malik-34-tech/HeadBar/actions) — the `debug-apk` job uploads `HeadBar-debug-apk` for 7 days. To ship a new version, raise `versionName` and `versionCode` in `app/build.gradle.kts` and the version badge at the top of the README, and add a `## [x.y.z]` section in [CHANGELOG.en.md](CHANGELOG.en.md) — after a push to the main branch a release with the APK is created by itself. A `v*` tag works too.
 
 | File | What it does |
 | --- | --- |

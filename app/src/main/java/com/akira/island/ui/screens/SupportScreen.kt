@@ -32,8 +32,8 @@ fun SupportAuthorItem(onClick: () -> Unit) {
         color = Tile.Purple, onClick = onClick,
     ) { Arrow() }
     InfoText(tr(
-        "Спасибо @uswer1106 за помощь в развитии OrbitBar!",
-        "Thank you @uswer1106 for helping improve OrbitBar!",
+        "Спасибо @uswer1106 за помощь в развитии Head Bar!",
+        "Thank you @uswer1106 for helping improve Head Bar!",
     ))
 }
 
@@ -62,8 +62,8 @@ fun SupportScreen(onBack: () -> Unit) {
 
     Page(tr("Связь с разработчиком", "Contact the developer"), onBack) {
         InfoText(tr(
-            "OrbitBar развивает Малик Билал. Нашли ошибку или есть идея — напишите на почту или зайдите на GitHub.",
-            "OrbitBar is made by Malik Bilal. Found a bug or have an idea — write an email or visit GitHub.",
+            "Head Bar развивает Малик Билал. Нашли ошибку или есть идея — напишите на почту или зайдите на GitHub.",
+            "Head Bar is made by Malik Bilal. Found a bug or have an idea — write an email or visit GitHub.",
         ))
         Group {
             GroupItem(

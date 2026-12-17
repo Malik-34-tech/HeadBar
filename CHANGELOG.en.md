@@ -1,9 +1,18 @@
 # What's new
 
-
 Versioning: the second number (1.5, 1.6…) means new and changed features, the third (1.5.1…) means optimization and small fixes.
 
 > Since 1.6.1 the app and the island speak English (Features → General → Language). Earlier versions were in Russian only, so older entries give the Russian label in brackets.
+
+## [1.8.2]
+
+### Changed
+- The app is renamed from OrbitBar to **Head Bar**. It installs over the old version and keeps all settings.
+
+### Fixed
+- MovieBox downloads now show in the island: downloaders that hide everything in a custom notification layout (no readable text or progress extras) are recognised, and download words/sizes are read from every text part of the notification.
+- The charging animation option is removed from Head Bar (it will be a separate app); plugging in the charger no longer shows the full-screen animation.
+- Every app's notifications now show (MovieBox, Telegram, CapCut, Instagram, X, Threads and the rest): silent notifications, notifications while the app is open, and ongoing/service notifications are no longer hidden. Downloads/uploads still get the progress pill instead of repeated banners, and Do Not Disturb still holds banners back.
 
 ## [1.8.1]
 

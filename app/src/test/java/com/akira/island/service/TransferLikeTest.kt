@@ -25,6 +25,18 @@ class TransferLikeTest {
         assertFalse(isTransferLike("transport", ongoing = true, title = "Downloading movie", text = ""))
     }
 
+    @Test fun customLayoutServiceDownloadCounts() {
+        // MovieBox: custom RemoteViews, no readable text at all.
+        assertTrue(isCustomServiceTransfer("com.moviebox", null, ongoingOrService = true, customView = true, text = ""))
+        assertTrue(isCustomServiceTransfer("com.moviebox", "service", ongoingOrService = true, customView = true, text = ""))
+        assertFalse(isCustomServiceTransfer("com.moviebox", null, ongoingOrService = false, customView = true, text = ""))
+        assertFalse(isCustomServiceTransfer("com.moviebox", null, ongoingOrService = true, customView = false, text = ""))
+        assertFalse(isCustomServiceTransfer("com.moviebox", null, ongoingOrService = true, customView = true, text = "VPN connected"))
+        assertFalse(isCustomServiceTransfer("android", null, ongoingOrService = true, customView = true, text = ""))
+        assertFalse(isCustomServiceTransfer("com.android.systemui", "status", ongoingOrService = true, customView = true, text = ""))
+        assertFalse(isCustomServiceTransfer("com.example", "transport", ongoingOrService = true, customView = true, text = ""))
+    }
+
     @Test fun sizePairInTextGivesRealFraction() {
         assertEquals(1.5f / 400.5f, parseSizeFraction("360P Movie [Hindi] 1.5MB/400.5MB")!!, 0.0001f)
         assertEquals(0.5f, parseSizeFraction("200 MB / 400 MB")!!, 0.0001f)

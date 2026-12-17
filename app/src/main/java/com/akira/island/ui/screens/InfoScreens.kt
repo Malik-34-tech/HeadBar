@@ -82,9 +82,9 @@ fun InstructionScreen(onBack: () -> Unit) {
     Page(tr("Инструкция", "Instructions"), onBack) {
         Step(1, tr("Спец. возможности", "Accessibility"),
             tr(
-                "Откройте «Настройки → Спец. возможности → Установленные приложения → OrbitBar» и включите службу. " +
+                "Откройте «Настройки → Спец. возможности → Установленные приложения → Head Bar» и включите службу. " +
                     "Только такая служба может рисовать поверх строки состояния, рядом с камерой.",
-                "Open Settings → Accessibility → Installed apps → OrbitBar and turn the service on. Only such a " +
+                "Open Settings → Accessibility → Installed apps → Head Bar and turn the service on. Only such a " +
                     "service can draw over the status bar, next to the camera.",
             ))
         Step(2, tr("Если переключатель серый (Android 13+)", "If the switch is grayed out (Android 13+)"), restrictedHelp())
@@ -263,7 +263,7 @@ private fun AppHeader(version: String, update: UpdateState) {
             Image(painterResource(R.drawable.ic_launcher_foreground), null, Modifier.requiredSize(126.dp))
         }
         Spacer(Modifier.height(14.dp))
-        Text("OrbitBar", color = Ui.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        Text("Head Bar", color = Ui.Text, fontSize = 22.sp, fontWeight = FontWeight.Bold)
         Text(trf("Версия {0}", "Version {0}", version), color = Ui.Sub, fontSize = 15.sp, modifier = Modifier.padding(top = 2.dp))
         val (label, color) = when (update) {
             UpdateState.UpToDate -> tr("Последняя версия", "Up to date") to Tints.Green

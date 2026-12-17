@@ -52,17 +52,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import com.akira.island.core.IslandBus
-import com.akira.island.data.ChargingAnimStyle
-import com.akira.island.island.ChargingAnimCanvas
 
 /** «События»: короткие плашки о том, что произошло, — по разделам. */
 @Composable
@@ -71,7 +67,6 @@ fun EventsScreen(onBack: () -> Unit) {
     val readings by SystemEventObservation.state.collectAsState()
     val hotspot by com.akira.island.service.HotspotMonitor.state.collectAsState()
     var example by remember { mutableStateOf(ConnectionEvent.VPN.notice(true)) }
-    var styleDialog by remember { mutableStateOf(false) }
     fun set(block: IslandSettings.() -> IslandSettings) {
         val before = SettingsRepo.current
         SettingsRepo.update(block)
@@ -98,32 +93,6 @@ fun EventsScreen(onBack: () -> Unit) {
             GroupToggle(Pos.Last, Icons.Rounded.BatteryAlert, tr("Низкий заряд", "Low battery"),
                 tr("Когда заряд батареи падает до 5%", "When the battery drops to 5%"),
                 s.evLowBattery, color = Tile.Red) { set { copy(evLowBattery = it) } }
-        }
-
-        SectionHeader(tr("Анимация зарядки", "Charging animation"))
-        Group {
-            GroupToggle(Pos.First, Icons.Rounded.Bolt, tr("Анимация зарядки", "Charging animation"),
-                tr("На весь экран при подключении зарядного устройства", "Full-screen animation when the charger is plugged in"),
-                s.chargingAnimEnabled, color = Tile.Green) { set { copy(chargingAnimEnabled = it) } }
-            GroupItem(Pos.Middle, Icons.Rounded.AutoAwesome, tr("Стиль", "Style"), s.chargingAnimStyle.title,
-                color = Tile.Purple, onClick = { styleDialog = true }) { Arrow() }
-            // Group — FlowRow: подпись и палитра одной колонкой на всю ширину,
-            // иначе подпись встанет рядом с половинной капсулой «Стиль»
-            Column(Modifier.fillMaxWidth()) {
-                Text(tr("Цвет", "Color"), color = Ui.Sub, fontSize = 13.sp,
-                    modifier = Modifier.padding(start = 6.dp, top = 4.dp, bottom = 6.dp))
-                Swatches(chargingAnimColors, s.chargingAnimColor) { set { copy(chargingAnimColor = it) } }
-            }
-            GroupSlider(Pos.Middle, Icons.Rounded.Timer, tr("Длительность", "Duration"),
-                s.chargingAnimSeconds.toFloat(), 3f..15f,
-                tr("%d с", "%d s").format(s.chargingAnimSeconds), color = Tile.Orange) { v ->
-                set { copy(chargingAnimSeconds = v.toInt()) }
-            }
-            GroupToggle(Pos.Middle, Icons.Rounded.BatteryChargingFull, tr("Показывать проценты", "Show percentage"), null,
-                s.chargingAnimPercent, color = Tile.Blue) { set { copy(chargingAnimPercent = it) } }
-            GroupItem(Pos.Last, Icons.Rounded.Animation, tr("Предпросмотр", "Preview"),
-                tr("Посмотреть, как выглядит анимация", "See how the animation looks"),
-                color = Tile.Teal, onClick = { IslandBus.chargingAnim.value = true })
         }
 
         SectionHeader(tr("Подключения", "Connections"))
@@ -211,60 +180,7 @@ fun EventsScreen(onBack: () -> Unit) {
         }
     }
 
-    if (styleDialog) {
-        AlertDialog(
-            onDismissRequest = { styleDialog = false },
-            containerColor = Ui.Dialog,
-            titleContentColor = Ui.Text,
-            title = { Text(tr("Стиль анимации", "Animation style")) },
-            text = {
-                LazyVerticalGrid(
-                    columns = GridCells.Fixed(3),
-                    modifier = Modifier.heightIn(max = 520.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalArrangement = Arrangement.spacedBy(10.dp),
-                ) {
-                    items(ChargingAnimStyle.entries) { style ->
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(
-                                Modifier
-                                    .size(76.dp)
-                                    .clip(RoundedCornerShape(16.dp))
-                                    .background(Color(0xFF050607))
-                                    .border(
-                                        if (style == s.chargingAnimStyle) 2.dp else 1.dp,
-                                        if (style == s.chargingAnimStyle) Ui.Primary else Ui.Outline,
-                                        RoundedCornerShape(16.dp),
-                                    )
-                                    .clickable {
-                                        set { copy(chargingAnimStyle = style) }
-                                        styleDialog = false
-                                    }
-                            ) {
-                                ChargingAnimCanvas(style, Color(s.chargingAnimColor), 0.65f, Modifier.fillMaxSize())
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            Text(
-                                style.title, color = Ui.Text, fontSize = 12.sp,
-                                textAlign = TextAlign.Center, maxLines = 1,
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { styleDialog = false }) {
-                    Text(tr("Закрыть", "Close"), color = Ui.Primary)
-                }
-            },
-        )
-    }
 }
-
-private val chargingAnimColors = listOf(
-    0xFF30D158, 0xFF0A84FF, 0xFF64D2FF, 0xFFBF5AF2,
-    0xFFFF2D78, 0xFFFF9F0A, 0xFFFFD60A, 0xFFFFFFFF,
-)
 
 @Composable
 private fun EventReading(kind: ConnectionEvent, value: Boolean?, observing: Boolean, onExample: (Notice) -> Unit) {

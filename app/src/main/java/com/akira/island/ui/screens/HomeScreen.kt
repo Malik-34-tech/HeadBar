@@ -141,7 +141,7 @@ fun HomeScreen(open: (Screen) -> Unit) {
     val (perms, _) = rememberPermState()
     val missing = perms.missing
 
-    Page(tr("OrbitBar", "OrbitBar")) {
+    Page(tr("Head Bar", "Head Bar")) {
         IslandPreview()
         UpdateSection()
 
@@ -199,7 +199,7 @@ private fun StartCard(onOpen: () -> Unit, onHelp: () -> Unit) {
         Text(
             tr(
                 "Капсулу рядом с камерой может рисовать только служба спец. возможностей. " +
-                    "Откройте «Спец. возможности» → «OrbitBar» и включите её.",
+                    "Откройте «Спец. возможности» → «Head Bar» и включите её.",
                 "Only an accessibility service can draw the capsule next to the camera. Open Accessibility → Dynamic " +
                     "Island and turn it on.",
             ),

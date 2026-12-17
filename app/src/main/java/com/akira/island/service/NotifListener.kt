@@ -156,14 +156,23 @@ object NotificationParser {
         val ongoing = n.flags and Notification.FLAG_ONGOING_EVENT != 0
         // Some apps (MovieBox and similar downloaders) draw their own notification layout and
         // never set the standard progress extras; without this their downloads stay invisible.
-        val transferText = ex.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        // MovieBox keeps the words/sizes out of EXTRA_TEXT (custom layout): read every text
+        // extra, and treat a foreground-service download as ongoing even without the flag.
+        val transferText = listOf(Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT,
+            Notification.EXTRA_SUB_TEXT, Notification.EXTRA_INFO_TEXT, Notification.EXTRA_SUMMARY_TEXT)
+            .mapNotNull { key -> ex.getCharSequence(key)?.takeIf { it.length <= 1024 }?.toString() }
+            .distinct().joinToString("\n")
+        val ongoingOrService = ongoing || n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0
         // Only without standard extras: a determinate progress that reached its max is finished
         // and must leave the island, even if its text still says "Downloading".
-        val transferLike = !isMedia && max <= 0 && isTransferLike(n.category, ongoing, title, transferText)
+        val customView = n.contentView != null || n.bigContentView != null
+        val transferLike = !isMedia && max <= 0 && (isTransferLike(n.category, ongoingOrService, title, transferText) ||
+            isCustomServiceTransfer(sbn.packageName, n.category, ongoingOrService, customView, transferText))
         val hasProgress = !isMedia && ((max > 0 && value < max) || (indeterminate && ongoing) || transferLike)
         IslandBus.progress.value = IslandBus.progress.value.toMutableMap().apply {
             if (hasProgress) {
-                val detailText = listOf(Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT, Notification.EXTRA_SUB_TEXT)
+                val detailText = listOf(Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT,
+                    Notification.EXTRA_SUB_TEXT, Notification.EXTRA_INFO_TEXT, Notification.EXTRA_SUMMARY_TEXT)
                     .mapNotNull { key -> ex.getCharSequence(key)?.takeIf { it.length <= 1024 }?.toString() }
                     .distinct().joinToString("\n")
                 // No standard extras: "1.5MB/400.5MB" in the text still gives real progress.
@@ -437,6 +446,21 @@ internal fun isTransferLike(category: String?, ongoing: Boolean, title: String, 
     if (category == Notification.CATEGORY_PROGRESS) return true
     val haystack = (title + " " + text).lowercase()
     return TransferWords.any { it in haystack }
+}
+
+/**
+ * MovieBox-style downloaders can hide everything in a custom RemoteViews layout: no title,
+ * no text, no progress extras (the island debug screen just says "No text"). A foreground
+ * service with a custom layout and no readable text from a normal app is that download;
+ * system/status/call/media notifications are excluded by the caller and the checks here.
+ */
+internal fun isCustomServiceTransfer(
+    pkg: String, category: String?, ongoingOrService: Boolean, customView: Boolean, text: String,
+): Boolean {
+    if (!ongoingOrService || !customView || text.isNotBlank()) return false
+    if (category == Notification.CATEGORY_CALL || category == Notification.CATEGORY_TRANSPORT ||
+        category == Notification.CATEGORY_STATUS || category == Notification.CATEGORY_SYSTEM) return false
+    return pkg != "android" && !pkg.startsWith("com.android.") && !pkg.startsWith("com.google.android.systemui")
 }
 
 private val TransferWords = listOf(

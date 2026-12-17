@@ -74,7 +74,7 @@ object UpdateChecker {
      * APK can never overwrite this build.
      */
     const val SELF_UPDATE_OWNER = "Malik-34-tech"
-    const val SELF_UPDATE_REPO = "OrbitBar"
+    const val SELF_UPDATE_REPO = "HeadBar"
 
     /** "owner/repo" for the update check; blank while unconfigured. */
     val REPO: String get() = "$SELF_UPDATE_OWNER/$SELF_UPDATE_REPO".trim('/')
@@ -181,7 +181,7 @@ object UpdateChecker {
     }
 
     /** Имя скачанного APK: по версии, без лишних символов из тега. */
-    private fun apkName(version: String) = "OrbitBar-${version.filter { it.isLetterOrDigit() || it == '.' }}.apk"
+    private fun apkName(version: String) = "HeadBar-${version.filter { it.isLetterOrDigit() || it == '.' }}.apk"
 
     /**
      * Скачанный APK именно этой версии, если он ещё лежит в кэше: тогда «Установить» ставит его без новой
@@ -228,7 +228,7 @@ object UpdateChecker {
                 val file = File(dir, apkName(release.version))
                 val partial = File(dir, file.name + ".part")
                 val conn = openTrustedHttps(url, 15_000, 30_000,
-                    mapOf("User-Agent" to "OrbitBar-Android"), UpdateDownloadPolicy::isDownloadHop)
+                    mapOf("User-Agent" to "HeadBar-Android"), UpdateDownloadPolicy::isDownloadHop)
                 try {
                     if (conn.responseCode !in 200..299) error("HTTP ${conn.responseCode}")
                     val total = conn.contentLengthLong.takeIf { it > 0 } ?: release.sizeBytes
@@ -308,7 +308,7 @@ object UpdateChecker {
 
     private fun fetchLatest(): Release? {
         val conn = openTrustedHttps("https://api.github.com/repos/$REPO/releases/latest", 10_000, 15_000,
-            mapOf("Accept" to "application/vnd.github+json", "User-Agent" to "OrbitBar-Android"))
+            mapOf("Accept" to "application/vnd.github+json", "User-Agent" to "HeadBar-Android"))
         try {
             // Релизов ещё нет
             if (conn.responseCode == 404) return null

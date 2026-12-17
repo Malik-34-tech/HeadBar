@@ -101,9 +101,9 @@ jobs:
           "$bt/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$RUNNER_TEMP/aligned.apk"
           "$bt/apksigner" sign --ks "$ks" --ks-type PKCS12 --ks-key-alias island \
             --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD \
-            --out out/OrbitBar.apk "$RUNNER_TEMP/aligned.apk"
+            --out out/HeadBar.apk "$RUNNER_TEMP/aligned.apk"
           # Потом — что APK подписан именно им (сертификат не секрет, его видно в логе)
-          certs=$("$bt/apksigner" verify --verbose --print-certs out/OrbitBar.apk)
+          certs=$("$bt/apksigner" verify --verbose --print-certs out/HeadBar.apk)
           echo "$certs"
           got=$(awk 'tolower($0) ~ /certificate sha-256 digest:/ {print tolower($NF); exit}' <<<"$certs")
           if [[ "$got" != "$SIGNING_CERT_SHA256" ]]; then
@@ -116,8 +116,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: steps.sign.outputs.signed == 'true'
         with:
-          name: OrbitBar-apk
-          path: out/OrbitBar.apk
+          name: HeadBar-apk
+          path: out/HeadBar.apk
           retention-days: 7
 
   debug-apk:
@@ -139,13 +139,13 @@ jobs:
       - name: Debug APK banao
         run: ./gradlew --no-daemon assembleDebug
 
-      - name: APK ka naam OrbitBar rakhein
-        run: mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/OrbitBar-debug.apk
+      - name: APK ka naam Head Bar rakhein
+        run: mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/HeadBar-debug.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: OrbitBar-debug-apk
-          path: app/build/outputs/apk/debug/OrbitBar-debug.apk
+          name: HeadBar-debug-apk
+          path: app/build/outputs/apk/debug/HeadBar-debug.apk
           retention-days: 7
 
   release:
@@ -164,7 +164,7 @@ jobs:
 
       - uses: actions/download-artifact@v4
         with:
-          name: OrbitBar-apk
+          name: HeadBar-apk
           path: out
 
       - name: Release notes from CHANGELOG.en.md
@@ -174,7 +174,7 @@ jobs:
           {
             echo "## 🇬🇧 English"
             section CHANGELOG.en.md
-            printf '\n**Install:** download `OrbitBar.apk` below and open it on your phone. A new version installs over the old one, your settings are kept. **Coming from 1.6.0 or older:** uninstall the old version first — once, because the app now has a new signing key.\n'
+            printf '\n**Install:** download `HeadBar.apk` below and open it on your phone. A new version installs over the old one, your settings are kept. **Coming from 1.6.0 or older:** uninstall the old version first — once, because the app now has a new signing key.\n'
           } > notes.md
           cat notes.md
 
@@ -182,10 +182,10 @@ jobs:
       - name: Create release
         if: needs.build.outputs.release == 'true'
         run: |
-          gh release create "$TAG" out/OrbitBar.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "OrbitBar $TAG" --notes-file notes.md --latest
+          gh release create "$TAG" out/HeadBar.apk -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Head Bar $TAG" --notes-file notes.md --latest
 
       - name: Update release notes
         if: needs.build.outputs.update == 'true'
         run: |
-          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file notes.md --title "OrbitBar $TAG"
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --notes-file notes.md --title "Head Bar $TAG"

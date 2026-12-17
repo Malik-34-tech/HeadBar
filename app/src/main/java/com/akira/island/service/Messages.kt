@@ -43,12 +43,11 @@ object Messages {
     private val deduplicator = MessageDeduplicator()
 
     private val skipCategories = setOf(
+        // Only categories with their own island card stay out of the banner:
+        // media (transport), calls and navigation. Progress/service/status/system
+        // notifications (MovieBox, CapCut, Instagram uploads…) must show too.
         Notification.CATEGORY_TRANSPORT,
         Notification.CATEGORY_CALL,
-        Notification.CATEGORY_PROGRESS,
-        Notification.CATEGORY_SERVICE,
-        Notification.CATEGORY_SYSTEM,
-        Notification.CATEGORY_STATUS,
         // Wire category names are plain strings and can also be supplied by apps on Android 8.
         "navigation",
         "stopwatch",
@@ -60,26 +59,22 @@ object Messages {
         if (!s.cardMessages || !s.enabled) return
         val n = sbn.notification ?: return
         val pkg = sbn.packageName
-        // Постоянные, служебные и сводки групп — не сообщения: их не показываем и в диагностику не пишем
-        if (sbn.isOngoing) return
+        // Group summaries duplicate the real notifications. Ongoing/foreground-service
+        // notifications (downloads, exports, uploads) DO show; the deduplicator below
+        // stops the same text repeating on every progress update.
         if (n.flags and Notification.FLAG_GROUP_SUMMARY != 0) return
-        if (n.flags and Notification.FLAG_FOREGROUND_SERVICE != 0) return
         NotifApps.seen(service, pkg, appName)
         val rule = s.msgAppRules[pkg]
         if (rule != AppRule.ALWAYS && n.category in skipCategories) return NotifDebug.add(pkg, trf("Служебное: {0}", "Service notification: {0}", n.category))
         if (rule == AppRule.NEVER) return NotifDebug.add(pkg, tr("Выключено для приложения", "Turned off for this app"))
-        // Пока открыто само приложение, оно и так показывает сообщение — если не попросили показывать и тогда
-        if (!s.msgInApp && IslandBus.foregroundPackage.value == pkg) return NotifDebug.add(pkg, tr("Приложение открыто", "The app is open"))
+        // Show even while the app itself is open (Malik's rule: every notification shows).
 
         // Тихие и свёрнутые не показываем — как и система, если не попросили («Тихие уведомления» или
         // «Всегда» для приложения). Заглушённые «Не беспокоить» не показываем никогда
         val ranking = NotificationListenerService.Ranking()
         val ranked = runCatching { service.currentRanking?.getRanking(sbn.key, ranking) == true }.getOrDefault(false)
         if (ranked) {
-            if (!allowsMessageImportance(ranking.importance, s.msgQuiet, rule == AppRule.ALWAYS)) {
-                return NotifDebug.add(pkg, tr("Тихое уведомление — включите «Тихие уведомления» или «Всегда» для приложения",
-                    "Silent notification — turn on Silent notifications or Always for this app"))
-            }
+            // Silent notifications show too; only Do Not Disturb still holds them back.
             if (!ranking.matchesInterruptionFilter()) return NotifDebug.add(pkg, tr("«Не беспокоить»", "Do Not Disturb"))
         }
 
@@ -109,6 +104,15 @@ object Messages {
             ?: (ex.getCharSequence(Notification.EXTRA_BIG_TEXT) ?: ex.getCharSequence(Notification.EXTRA_TEXT))?.toString()?.trim()
             ?: ""
         if (title.isEmpty() && text.isEmpty()) return NotifDebug.add(pkg, tr("Без текста", "No text"))
+        // A download/upload with real progress gets the progress pill; a banner on every
+        // percentage update would spam the island, so the pill is its showing.
+        val progressMax = ex.getInt(Notification.EXTRA_PROGRESS_MAX, 0)
+        val progressValue = ex.getInt(Notification.EXTRA_PROGRESS, 0)
+        if ((progressMax > 0 && progressValue < progressMax) ||
+            ex.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false) ||
+            n.category == Notification.CATEGORY_PROGRESS) {
+            return NotifDebug.add(pkg, tr("Карточка прогресса", "Progress card"))
+        }
 
         @Suppress("DEPRECATION")
         val messages = ex.getParcelableArray(Notification.EXTRA_MESSAGES)
