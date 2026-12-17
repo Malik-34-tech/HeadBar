@@ -30,7 +30,7 @@ internal fun TransferRateLines(details: TransferDetails?, general: NetworkRate?,
     if (details == null && general == null && !waitingForNetwork) return
     Column(Modifier.fillMaxWidth().padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         details?.bytesPerSecond?.let {
-            val arrow = when (details.direction) { TransferDirection.DOWN -> "↓ "; TransferDirection.UP -> "↑ "; null -> "" }
+            val arrow = when (details.direction) { TransferDirection.DOWNLOAD -> "↓ "; TransferDirection.UPLOAD -> "↑ "; TransferDirection.UNKNOWN, null -> "" }
             Text(arrow + transferRateText(it), color = Color.White, fontSize = 13.sp, modifier = Modifier.testTag("operation-rate"))
             Text(tr("Из уведомления приложения", "From the app's notification"), color = Color.Gray, fontSize = 11.sp)
         }

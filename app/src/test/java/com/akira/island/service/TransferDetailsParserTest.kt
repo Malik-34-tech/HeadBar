@@ -9,13 +9,13 @@ class TransferDetailsParserTest {
         val d = TransferDetailsParser.parse("Download: 1.5 MB/s · 2 min left")!!
         assertEquals(1_500_000.0, d.bytesPerSecond!!, 0.0)
         assertEquals(120L, d.etaSeconds)
-        assertEquals(TransferDirection.DOWN, d.direction)
+        assertEquals(TransferDirection.DOWNLOAD, d.direction)
     }
     @Test fun russianCommaAndUpload() {
         val d = TransferDetailsParser.parse("Отправка: 2,5 МБ/с\nОсталось 3 минуты")!!
         assertEquals(2_500_000.0, d.bytesPerSecond!!, 0.0)
         assertEquals(180L, d.etaSeconds)
-        assertEquals(TransferDirection.UP, d.direction)
+        assertEquals(TransferDirection.UPLOAD, d.direction)
     }
     @Test fun binaryAndDecimalUnitsAreNotMixed() {
         assertEquals(1024.0, TransferDetailsParser.parse("1 KiB/s")!!.bytesPerSecond!!, 0.0)
@@ -24,7 +24,7 @@ class TransferDetailsParserTest {
     }
     @Test fun unknownDirectionIsNotInferredFromAFileOrAppName() {
         assertNull(TransferDetailsParser.parse("Movie 8 MB/s")!!.direction)
-        assertEquals(TransferDirection.UP, TransferDetailsParser.parse("↑ 8 MB/s")!!.direction)
+        assertEquals(TransferDirection.UPLOAD, TransferDetailsParser.parse("↑ 8 MB/s")!!.direction)
     }
     @Test fun rejectsNegativeScientificAmbiguousAndHugeInputs() {
         for (s in listOf("-2 MB/s", "−2 MB/s", "1e3 MB/s", "NaN MB/s", "1 000 MB/s", "1 MB/s 2 MB/s", "x".repeat(5000)))

@@ -31,8 +31,8 @@ internal object TransferDetailsParser {
         val direction = match?.let {
             val prefix = text.substring((it.range.first - 24).coerceAtLeast(0), it.range.first).lowercase(Locale.ROOT)
             when {
-                Regex("(?:↓|download(?:ing)?|скачивание|загрузка)\\s*[:=]?\\s*$").containsMatchIn(prefix) -> TransferDirection.DOWN
-                Regex("(?:↑|upload(?:ing)?|отправка|выгрузка)\\s*[:=]?\\s*$").containsMatchIn(prefix) -> TransferDirection.UP
+                Regex("(?:↓|download(?:ing)?|скачивание|загрузка)\\s*[:=]?\\s*$").containsMatchIn(prefix) -> TransferDirection.DOWNLOAD
+                Regex("(?:↑|upload(?:ing)?|отправка|выгрузка)\\s*[:=]?\\s*$").containsMatchIn(prefix) -> TransferDirection.UPLOAD
                 else -> null
             }
         }

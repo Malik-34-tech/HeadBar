@@ -26,7 +26,7 @@ class TransferRateLayoutDeviceTest {
                 val density = LocalDensity.current
                 CompositionLocalProvider(LocalDensity provides Density(density.density, 1.5f)) {
                     Column(Modifier.width(216.dp).padding(top = 24.dp)) {
-                        TransferRateLines(TransferDetails(1_500_000.0, TransferDirection.DOWN, 120), null)
+                        TransferRateLines(TransferDetails(1_500_000.0, TransferDirection.DOWNLOAD, 120), null)
                         NetworkRateExample()
                     }
                 }
